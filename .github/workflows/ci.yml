@@ -2,9 +2,8 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
   push:
-    branches: [main]
+    branches: [main, feature/integration]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -88,11 +87,17 @@ jobs:
   deploy:
     name: Deploy
     needs: [ci, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     concurrency:
-      group: deploy
+      group: deploy-${{ github.ref }}
       cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      # main -> production (bytenose.com), feature/integration -> preview (*.vercel.app)
+      VERCEL_ENV: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+      VERCEL_PROD_FLAG: ${{ github.ref == 'refs/heads/main' && '--prod' || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -102,29 +107,12 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run build -- --filter=web
+      - run: npm install --global vercel@latest
 
-      - run: sudo apt-get update && sudo apt-get install -y lftp
+      - run: vercel pull --yes --environment=$VERCEL_ENV --token=${{ secrets.VERCEL_TOKEN }}
+      - run: vercel build $VERCEL_PROD_FLAG --token=${{ secrets.VERCEL_TOKEN }}
 
-      - name: Trust server host key
+      - name: Deploy to Vercel
         run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
-
-      # Order matters: users must never get a page that points to missing files.
-      # 1. assets (everything except page files), 2. page files, 3. delete old files.
-      - name: Upload via SFTP
-        env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR }}
-        run: |
-          lftp -c "
-            set sftp:connect-program 'ssh -a -x -o StrictHostKeyChecking=yes';
-            set net:max-retries 3;
-            open -u \"$FTP_USERNAME\",\"$FTP_PASSWORD\" \"sftp://$FTP_SERVER\";
-            mirror --reverse --verbose --parallel=4 --exclude-glob *.html --exclude-glob *.txt apps/web/out/ \"$FTP_REMOTE_DIR\";
-            mirror --reverse --verbose --parallel=4 apps/web/out/ \"$FTP_REMOTE_DIR\";
-            mirror --reverse --verbose --delete --exclude ^\.well-known/ apps/web/out/ \"$FTP_REMOTE_DIR\";
-          "
+          url=$(vercel deploy --prebuilt $VERCEL_PROD_FLAG --token=${{ secrets.VERCEL_TOKEN }})
+          echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"

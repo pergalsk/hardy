@@ -4,10 +4,6 @@
   "buildCommand": "turbo run build",
   "outputDirectory": "out",
   "git": {
-    "deploymentEnabled": {
-      "**": false,
-      "main": true,
-      "feature/integration": true
-    }
+    "deploymentEnabled": false
   }
 }

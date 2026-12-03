@@ -1,4 +1,4 @@
-import React from "react";
+// typescript-eslint v8.74: unused React import removed (automatic JSX runtime)
 import { Tooltip } from "./tooltip";
 
 export function ActionIcon({

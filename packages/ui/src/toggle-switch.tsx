@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+// typescript-eslint v8.74: unused React import removed (automatic JSX runtime)
 
 type ToggleSwitchProps = {
   checked: boolean;

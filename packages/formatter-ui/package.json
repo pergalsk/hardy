@@ -14,7 +14,7 @@
   "dependencies": {
     "@repo/formatter-core": "*",
     "@repo/ui": "*",
-    "@uiw/react-json-view": "^2.0.0-alpha.24",
+    "@uiw/react-json-view": "^2.0.0-alpha.46",
     "react-dom": "^19.2.5"
   },
   "devDependencies": {

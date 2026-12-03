@@ -53,3 +53,4 @@ TODO.md
 *.pem
 _stuff
 _har
+.env*

@@ -119,6 +119,21 @@ test.describe("detail", () => {
     await expect(row).toContainText("Chrome 120");
   });
 
+  test("short parsed User-Agent shows no ...More over its icons", async ({
+    page,
+  }) => {
+    const row = section(page, "reqHeader").locator("tr", {
+      hasText: "User-Agent",
+    });
+    const more = row.getByRole("button", { name: "...More" });
+    await expect(row).toContainText("Chrome 120");
+    await expect(more).toHaveCount(0);
+
+    await row.hover();
+    await expect(row.locator(".material-symbols--code-rounded")).toBeVisible();
+    await expect(more).toHaveCount(0);
+  });
+
   test("content: JSON pretty vs raw", async ({ page }) => {
     await detailTab(page, "Response").click();
     const raw = '{"users":[{"id":1,"name":"Alice"}],"total":1}';

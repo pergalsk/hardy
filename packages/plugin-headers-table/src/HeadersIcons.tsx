@@ -16,9 +16,13 @@ export const HeadersIcons = ({
     return null;
   }
 
+  // inline-flex/flex wrappers: keep this float as tall as the icon (18px).
+  // As text lines, icons on the baseline made it 23px. Newer Chromium (e.g.
+  // Playwright 1.65.2 build) doesn't grow a line-clamp box to fit floats, so
+  // LineClamp saw overflow and put a false "...More" over these icons.
   return (
     <span className="dark:text-accent-400 text-accent-600 float-right my-auto ml-2 inline-flex select-none items-center align-top">
-      <span className="hidden group-hover:inline">
+      <span className="hidden group-hover:inline-flex">
         {formattersList.map(([id, formatter]) => {
           const { icon, tooltip } = formatter;
           return (
@@ -26,7 +30,7 @@ export const HeadersIcons = ({
               <button
                 type="button"
                 aria-label={tooltip}
-                className="dark:hover:text-accent-100 hover:text-accent-800 ml-1.5"
+                className="dark:hover:text-accent-100 hover:text-accent-800 ml-1.5 inline-flex"
                 onClick={() => setFormatter(id)}
               >
                 <span className={`text-lg ${icon}`}></span>
@@ -35,7 +39,7 @@ export const HeadersIcons = ({
           );
         })}
       </span>
-      <span>
+      <span className="flex">
         <span className="iconify material-symbols--tune-rounded dark:text-accent-400 text-accent-600 text-lg group-hover:hidden"></span>
       </span>
     </span>

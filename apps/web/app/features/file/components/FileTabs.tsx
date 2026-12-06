@@ -39,7 +39,11 @@ export function FileTabs(): React.JSX.Element {
   const { tabs, hidden } = splitTabs(files, activeFileId, capacity);
 
   return (
-    <div ref={ref} className="ml-8 flex h-full min-w-[6.5rem] flex-1 items-center gap-2">
+    <div
+      ref={ref}
+      // mx-8: same gap after the logo and before the toolbar
+      className="mx-8 flex h-full min-w-[6.5rem] flex-1 items-center gap-2"
+    >
       {tabs.map((file) => (
         <FileTab
           key={file.fileId}

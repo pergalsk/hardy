@@ -395,3 +395,22 @@ test("start screen button still opens a file", async ({ page }) => {
   await selectFile(page, fixturePath("basic.har"));
   await expect(listRow(page, 0)).toBeVisible();
 });
+
+test("a gap as big as the one after the logo stays between the tabs and the toolbar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1500, height: 700 });
+  await openHar(page);
+  await openNamed(
+    page,
+    Array.from({ length: 12 }, (_, i) => `long-file-name-number-${i}.har`),
+  );
+  const box = async (l: Locator) => (await l.boundingBox())!;
+  const logo = await box(page.getByText("HARDY", { exact: true }));
+  const firstTab = await box(page.getByRole("tab").first());
+  const last = await box(page.getByRole("button", { name: "Open another file" }));
+  const search = await box(page.getByRole("button", { name: "Search" }).first());
+  const before = firstTab.x - (logo.x + logo.width);
+  const after = search.x - (last.x + last.width);
+  expect(after).toBeGreaterThanOrEqual(before - 12); // logo text box has a bit of padding
+});

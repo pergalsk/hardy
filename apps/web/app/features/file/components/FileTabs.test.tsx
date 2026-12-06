@@ -99,3 +99,9 @@ test("the '+' button is square and never shrinks", () => {
   const add = screen.getByRole("button", { name: "Open another file" });
   expect(add).toHaveClass("size-8", "shrink-0");
 });
+
+test("keeps the same gap before the toolbar as after the logo", () => {
+  useAppStore.setState(makeState({ files: [makeFile()], activeFileId: "f1" }));
+  const { container } = render(<FileTabs />);
+  expect(container.firstElementChild).toHaveClass("mx-8");
+});

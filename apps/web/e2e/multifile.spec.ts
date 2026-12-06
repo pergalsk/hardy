@@ -414,3 +414,18 @@ test("a gap as big as the one after the logo stays between the tabs and the tool
   const after = search.x - (last.x + last.width);
   expect(after).toBeGreaterThanOrEqual(before - 12); // logo text box has a bit of padding
 });
+
+test("the overflow menu stays inside the window when all files are in it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  await openHar(page);
+  await openNamed(
+    page,
+    Array.from({ length: 5 }, (_, i) => `long-file-name-number-${i}.har`),
+  );
+  await page.getByRole("button", { name: /[0-9]+ more files/ }).click();
+  const menu = (await page.getByRole("menu").boundingBox())!;
+  expect(menu.x).toBeGreaterThanOrEqual(0);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(900);
+});

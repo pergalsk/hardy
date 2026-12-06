@@ -52,7 +52,7 @@ export function FileTabsMenu({ files }: { files: File[] }): React.JSX.Element {
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-1 flex max-h-80 w-72 flex-col gap-0.5 overflow-y-auto rounded-md bg-slate-200 p-1 text-sm font-bold text-slate-800 shadow-lg dark:bg-slate-700 dark:text-slate-100"
+          className="absolute left-0 top-full z-50 mt-1 flex max-h-80 w-72 max-w-[calc(100vw-1rem)] flex-col gap-0.5 overflow-y-auto rounded-md bg-slate-200 p-1 text-sm font-bold text-slate-800 shadow-lg dark:bg-slate-700 dark:text-slate-100"
         >
           {files.map((file) => (
             <div

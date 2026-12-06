@@ -66,3 +66,12 @@ test("closes on Escape and on a click outside", () => {
   fireEvent.pointerDown(screen.getByText("outside"));
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 });
+
+test("opens to the right of the button, capped to the viewport", () => {
+  render(<FileTabsMenu files={files} />);
+  openMenu();
+  const menu = screen.getByRole("menu");
+  expect(menu).toHaveClass("left-0");
+  expect(menu).not.toHaveClass("right-0");
+  expect(menu).toHaveClass("max-w-[calc(100vw-1rem)]");
+});

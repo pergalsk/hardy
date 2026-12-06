@@ -24,7 +24,6 @@ import { ActionBar } from "@repo/ui/action-bar";
 import { ActionText } from "@repo/ui/action-text";
 import { ActionSeparator } from "@repo/ui/action-separator";
 import { ActionIcon } from "@repo/ui/action-icon";
-import { FileOpener } from "../../file/components/FileOpener";
 import { ExportHarBtn } from "../../list/components/ExportHarBtn";
 import { Settings } from "../../settings/components/Settings";
 import { Search } from "../../search/components/Search";
@@ -69,16 +68,6 @@ export function AppHeaderActions(): React.JSX.Element {
 
   return (
     <ActionBar>
-      <ActionText>Open</ActionText>
-      <FileOpener>
-        <ActionIcon
-          label="Open file"
-          icon="iconify material-symbols--folder-open-outline-rounded"
-        />
-      </FileOpener>
-
-      <ActionSeparator type="space" />
-
       {files.length > 0 && (
         <>
           <ActionText>Search</ActionText>

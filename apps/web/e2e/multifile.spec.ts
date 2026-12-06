@@ -25,9 +25,6 @@ const closeButton = (tabLocator: Locator) =>
 const addTab = (page: Page) =>
   page.getByRole("button", { name: "Open another file" });
 
-const headerOpen = (page: Page) =>
-  page.getByRole("button", { name: "Open file" });
-
 /** Rows and inputs of the shown file only (other files stay mounted, hidden). */
 const shown = (locator: Locator) => locator.locator("visible=true");
 
@@ -48,9 +45,156 @@ async function chooseFiles(
 }
 
 async function openSecond(page: Page) {
-  await chooseFiles(page, headerOpen(page), fixturePath("second.har"));
+  await chooseFiles(page, addTab(page), fixturePath("second.har"));
   await expect(tab(page, "second.har")).toBeVisible();
 }
+
+const bg = (locator: Locator) =>
+  locator.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+/** Opens files with the given names (small HAR content) through the "+" tab. */
+async function openNamed(page: Page, names: string[]) {
+  const buffer = fs.readFileSync(fixturePath("second.har"));
+  for (const [i, name] of names.entries()) {
+    const file = {
+      name,
+      mimeType: "application/json",
+      // different size = a different file, also with the same name
+      buffer: Buffer.concat([buffer, Buffer.from(" ".repeat(i))]),
+    };
+    await chooseFiles(page, addTab(page), file);
+    await expect(page.getByRole("tab", { selected: true })).toBeVisible();
+  }
+}
+
+test.describe("tab bar", () => {
+  test.beforeEach(async ({ page }) => {
+    await openHar(page);
+  });
+
+  test("the header has no Open button, only the '+' tab opens files", async ({
+    page,
+  }) => {
+    await expect(page.getByRole("button", { name: "Open file" })).toHaveCount(
+      0,
+    );
+    await expect(addTab(page)).toBeVisible();
+  });
+
+  test("the '+' button is as high as a tab and square", async ({ page }) => {
+    const plus = (await addTab(page).boundingBox())!;
+    const tabBox = (await tab(page, "basic.har").boundingBox())!;
+    expect(plus.width).toBe(plus.height);
+    expect(plus.height).toBe(tabBox.height);
+  });
+
+  test("a long name is cut with an ellipsis, the tooltip has the full name", async ({
+    page,
+  }) => {
+    const name = "a-very-long-file-name-that-should-never-wrap-or-push-the-toolbar.har";
+    await openNamed(page, [name]);
+    const label = tab(page, "a-very-long").locator("span.truncate");
+
+    const style = await label.evaluate((el) => {
+      const css = getComputedStyle(el);
+      return {
+        overflow: css.textOverflow,
+        wrap: css.whiteSpace,
+        cut: el.scrollWidth > el.clientWidth,
+      };
+    });
+    expect(style).toEqual({ overflow: "ellipsis", wrap: "nowrap", cut: true });
+
+    await tab(page, "a-very-long").hover();
+    await expect(page.getByRole("tooltip")).toContainText(name);
+  });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test.describe(`${colorScheme} mode`, () => {
+      test.use({ colorScheme });
+
+      test("only the active tab has the accent color", async ({ page }) => {
+        await openSecond(page);
+        await page.mouse.move(800, 600);
+        const inactive = tab(page, "basic.har");
+        // colors change with a short transition
+        await expect
+          .poll(async () => (await bg(inactive)) === (await bg(addTab(page))))
+          .toBe(true);
+        expect(await bg(tab(page, "second.har"))).not.toBe(await bg(inactive));
+      });
+    });
+  }
+
+  test.describe("many tabs in a narrow window", () => {
+    const names = Array.from({ length: 12 }, (_, i) => `long-file-name-number-${i}.har`);
+
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 1100, height: 700 });
+      await openNamed(page, names);
+    });
+
+    test("shows the tabs that fit and puts the rest into a menu", async ({
+      page,
+    }) => {
+      // a bit wider, so more than one tab fits next to the toolbar
+      await page.setViewportSize({ width: 1500, height: 700 });
+      const tabs = page.getByRole("tab");
+      await expect.poll(() => tabs.count()).toBeGreaterThan(1);
+      expect(await tabs.count()).toBeLessThan(13);
+      await expect(
+        page.getByRole("button", { name: /[0-9]+ more files/ }),
+      ).toBeVisible();
+      // the active (last opened) file is a tab, not only in the menu
+      await expect(tab(page, "number-11")).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+
+    test("the toolbar stays on screen and nothing scrolls sideways", async ({
+      page,
+    }) => {
+      const settings = (await page
+        .getByRole("button", { name: "Settings" })
+        .boundingBox())!;
+      expect(settings.x + settings.width).toBeLessThanOrEqual(1100);
+      const overflow = await page.evaluate(() => ({
+        page: document.documentElement.scrollWidth > window.innerWidth,
+        nav: (() => {
+          const nav = document.querySelector("nav")!;
+          return nav.scrollWidth > nav.clientWidth;
+        })(),
+      }));
+      expect(overflow).toEqual({ page: false, nav: false });
+    });
+
+    test("picking a file in the menu switches to it and keeps it visible as a tab", async ({
+      page,
+    }) => {
+      await page.getByRole("button", { name: /more files/ }).click();
+      const item = page.getByRole("menuitem", { name: /number-2[.]har/ });
+      await item.click();
+
+      await expect(page.getByRole("menu")).toHaveCount(0);
+      await expect(tab(page, "number-2.har")).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+
+    test("a file can be closed from the menu", async ({ page }) => {
+      const more = page.getByRole("button", { name: /more files/ });
+      const before = Number(/([0-9]+)/.exec((await more.getAttribute("aria-label"))!)![1]);
+      await more.click();
+      await page.getByRole("button", { name: "Close long-file-name-number-3.har" }).click();
+
+      await expect(
+        page.getByRole("button", { name: `${before - 1} more files` }),
+      ).toBeVisible();
+    });
+  });
+});
 
 test.describe("multiple open files", () => {
   test.beforeEach(async ({ page }) => {
@@ -117,7 +261,7 @@ test.describe("multiple open files", () => {
   test("the same file switches to its open tab", async ({ page }) => {
     await openSecond(page);
 
-    await chooseFiles(page, headerOpen(page), fixturePath("basic.har"));
+    await chooseFiles(page, addTab(page), fixturePath("basic.har"));
 
     await expect(tab(page, "basic.har")).toHaveAttribute(
       "aria-selected",
@@ -131,10 +275,10 @@ test.describe("multiple open files", () => {
   }) => {
     const buffer = fs.readFileSync(fixturePath("second.har"));
     const sameName = { name: "basic.har", mimeType: "application/json", buffer };
-    await chooseFiles(page, headerOpen(page), sameName);
+    await chooseFiles(page, addTab(page), sameName);
     await expect(tab(page, "basic (1).har")).toBeVisible();
 
-    await chooseFiles(page, headerOpen(page), {
+    await chooseFiles(page, addTab(page), {
       ...sameName,
       buffer: Buffer.from(buffer.toString().replace("40", "41")),
     });
@@ -244,14 +388,6 @@ test.describe("multiple open files", () => {
     await expect(page.getByRole("tab")).toHaveCount(0);
     expect(dialogs).toBe(0);
   });
-});
-
-test("selecting a file with the header button also works on the start screen", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await chooseFiles(page, headerOpen(page), fixturePath("basic.har"));
-  await expect(listRow(page, 0)).toBeVisible();
 });
 
 test("start screen button still opens a file", async ({ page }) => {

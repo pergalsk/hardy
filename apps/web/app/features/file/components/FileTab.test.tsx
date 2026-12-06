@@ -13,20 +13,20 @@ beforeEach(() => {
 });
 
 test("renders the label", () => {
-  render(<FileTab file={makeFile({ label: "report (1).har" })} />);
+  render(<FileTab file={makeFile({ label: "report (1).har" })} isActive={false} />);
   expect(screen.getByText("report (1).har")).toBeInTheDocument();
 });
 
 test("marks the active tab", () => {
-  const { rerender } = render(<FileTab file={files[0]!} />);
+  const { rerender } = render(<FileTab file={files[0]!} isActive={false} />);
   expect(screen.getByRole("tab")).toHaveAttribute("aria-selected", "false");
 
-  rerender(<FileTab file={files[1]!} />);
+  rerender(<FileTab file={files[1]!} isActive={true} />);
   expect(screen.getByRole("tab")).toHaveAttribute("aria-selected", "true");
 });
 
 test("clicking the tab switches to its file", () => {
-  render(<FileTab file={files[0]!} />);
+  render(<FileTab file={files[0]!} isActive={false} />);
 
   fireEvent.click(screen.getByText("one.har"));
 
@@ -34,7 +34,7 @@ test("clicking the tab switches to its file", () => {
 });
 
 test("clicking close removes the file without switching to it", () => {
-  const { container } = render(<FileTab file={files[0]!} />);
+  const { container } = render(<FileTab file={files[0]!} isActive={false} />);
 
   fireEvent.click(container.querySelector(".material-symbols--close-rounded")!);
 
@@ -44,7 +44,7 @@ test("clicking close removes the file without switching to it", () => {
 });
 
 test("middle click closes the tab", () => {
-  render(<FileTab file={files[0]!} />);
+  render(<FileTab file={files[0]!} isActive={false} />);
 
   fireEvent(
     screen.getByRole("tab"),
@@ -55,7 +55,7 @@ test("middle click closes the tab", () => {
 });
 
 test("other mouse buttons do not close the tab", () => {
-  render(<FileTab file={files[0]!} />);
+  render(<FileTab file={files[0]!} isActive={false} />);
 
   fireEvent(
     screen.getByRole("tab"),
@@ -72,7 +72,7 @@ test("shows name, size, last modified and entries count on hover", async () => {
     size: 2048,
     lastModified: Date.UTC(2024, 0, 2, 12),
   });
-  render(<FileTab file={file} />);
+  render(<FileTab file={file} isActive={false} />);
 
   fireEvent.focus(screen.getByRole("tab"));
 
@@ -80,4 +80,22 @@ test("shows name, size, last modified and entries count on hover", async () => {
   expect(screen.getAllByText("Size: 2 kB").length).toBeGreaterThan(0);
   expect(screen.getAllByText(/^Modified: /).length).toBeGreaterThan(0);
   expect(screen.getAllByText("Entries: 3").length).toBeGreaterThan(0);
+});
+
+test("the label is one line cut with an ellipsis, the full name is in the tooltip", () => {
+  const long = "a-very-long-file-name-that-does-not-fit-into-the-tab.har";
+  render(<FileTab file={makeFile({ name: long, label: long })} isActive={false} />);
+
+  expect(screen.getByText(long)).toHaveClass("truncate");
+  fireEvent.focus(screen.getByRole("tab"));
+  return screen.findAllByText(long).then((all) => expect(all.length).toBeGreaterThan(1));
+});
+
+test("the active tab has the accent color, other tabs are neutral", () => {
+  const { rerender } = render(<FileTab file={files[0]!} isActive={true} />);
+  expect(screen.getByRole("tab")).toHaveClass("bg-accent-700");
+
+  rerender(<FileTab file={files[0]!} isActive={false} />);
+  expect(screen.getByRole("tab")).not.toHaveClass("bg-accent-700");
+  expect(screen.getByRole("tab")).toHaveClass("bg-slate-300");
 });

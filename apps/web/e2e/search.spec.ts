@@ -167,7 +167,7 @@ test.describe("global search", () => {
 
   test("searches only in the current file", async ({ page }) => {
     const chooserPromise = page.waitForEvent("filechooser");
-    await headerIcon(page, "folder-open-outline-rounded").click();
+    await page.getByRole("button", { name: "Open another file" }).click();
     await (await chooserPromise).setFiles(fixturePath("second.har"));
     await expect(page.getByRole("tab", { name: "second.har" })).toBeVisible();
 

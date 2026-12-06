@@ -17,27 +17,18 @@ test("renders without crashing", () => {
   expect(container).not.toBeEmptyDOMElement();
 });
 
-test("'Open file' opens the picker and keeps the filter unchanged", () => {
-  useAppStore.setState({
-    ...makeStateWithFile({}, { filterFields: fields }),
-    uiPersistent: { ...initialUiPersistentState, filterActive: true },
-  });
-  const inputClick = vi.spyOn(HTMLInputElement.prototype, "click");
-
+test("has no 'Open file' button, files are opened with the '+' tab", () => {
+  useAppStore.setState(makeStateWithFile());
   render(<AppHeaderActions />);
-  fireEvent.click(screen.getByRole("button", { name: "Open file" }));
-
-  expect(inputClick).toHaveBeenCalledTimes(1);
-  expect(useAppStore.getState().uiPersistent.filterActive).toBe(true);
-  expect(viewOf().filterFields).toEqual(fields);
-
-  inputClick.mockRestore();
+  expect(screen.queryByRole("button", { name: "Open file" })).not.toBeInTheDocument();
 });
 
-test("'Open file' is visible without an open file too", () => {
+test("without a file only the options are shown", () => {
   useAppStore.setState(makeState());
   render(<AppHeaderActions />);
-  expect(screen.getByRole("button", { name: "Open file" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Open file" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
 });
 
 test("hiding the filter clears the filter of every file", () => {

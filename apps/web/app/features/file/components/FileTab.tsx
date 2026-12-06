@@ -1,16 +1,18 @@
 import type React from "react";
 import { Tooltip } from "@repo/ui/tooltip";
-import { useAppStore, type File } from "../../../store/store";
+import type { File } from "../../../store/store";
 import { formatFileSize } from "../../../core/helpers/formatFileSize";
 import { formatThousands } from "../../../core/helpers/formatThousands";
 import { closeFile, switchFile } from "../session";
+import { TAB_MIN_WIDTH } from "../helpers/tabLayout";
 
 interface FileTabProps {
   file: File;
+  isActive: boolean;
 }
 
 // Browsers give only name, size and last modified (no full path).
-function FileTabInfo({ file }: FileTabProps): React.JSX.Element {
+function FileTabInfo({ file }: { file: File }): React.JSX.Element {
   const entries = file.data?.log?.entries?.length ?? 0;
   return (
     <div className="flex flex-col gap-1 text-left leading-snug">
@@ -22,9 +24,13 @@ function FileTabInfo({ file }: FileTabProps): React.JSX.Element {
   );
 }
 
-export function FileTab({ file }: FileTabProps): React.JSX.Element {
+// the active tab has the accent color, all others are neutral
+const ACTIVE = "bg-accent-700 text-white";
+const INACTIVE =
+  "bg-slate-300 text-slate-800 hover:bg-slate-200 dark:bg-slate-600 dark:text-slate-100 dark:hover:bg-slate-500";
+
+export function FileTab({ file, isActive }: FileTabProps): React.JSX.Element {
   const { label, fileId } = file;
-  const isActive = useAppStore((state) => state.activeFileId === fileId);
 
   const handleFileClose = (e: React.MouseEvent) => {
     // do not also switch to the file being closed
@@ -37,7 +43,8 @@ export function FileTab({ file }: FileTabProps): React.JSX.Element {
       <div
         role="tab"
         aria-selected={isActive}
-        className={`${isActive ? "" : "opacity-60 hover:opacity-100"} border-accent-100 bg-accent-700 flex cursor-pointer select-none items-center justify-center gap-1 rounded-md py-0 pl-2 pr-0.5 text-sm font-bold text-white transition-opacity`}
+        style={{ minWidth: TAB_MIN_WIDTH }}
+        className={`${isActive ? ACTIVE : INACTIVE} flex h-8 max-w-64 shrink cursor-pointer select-none items-center gap-1 rounded-md pl-2 pr-0.5 text-sm font-bold transition-colors duration-200`}
         onClick={() => switchFile(fileId)}
         // middle button closes the tab (like a browser)
         onMouseDown={(e) => e.button === 1 && e.preventDefault()}
@@ -47,10 +54,10 @@ export function FileTab({ file }: FileTabProps): React.JSX.Element {
           }
         }}
       >
-        <span className="iconify material-symbols--lab-profile-outline-rounded relative bottom-[0.02em] text-lg"></span>
-        <span>{label}</span>
+        <span className="iconify material-symbols--lab-profile-outline-rounded shrink-0 text-lg"></span>
+        <span className="min-w-0 flex-1 truncate">{label}</span>
         <span
-          className="hover:bg-accent-800 bg-accent-700 flex rounded-md p-1 align-middle text-white transition-colors duration-200 dark:hover:text-white"
+          className="flex shrink-0 rounded-md p-1 align-middle transition-colors duration-200 hover:bg-black/15 dark:hover:bg-white/15"
           onClick={handleFileClose}
         >
           <span className="iconify material-symbols--close-rounded my-auto text-[1rem]"></span>

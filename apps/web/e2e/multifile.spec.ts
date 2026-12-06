@@ -418,12 +418,14 @@ test("a gap as big as the one after the logo stays between the tabs and the tool
 test("the overflow menu stays inside the window when all files are in it", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 900, height: 700 });
+  await page.setViewportSize({ width: 1500, height: 700 });
   await openHar(page);
   await openNamed(
     page,
     Array.from({ length: 5 }, (_, i) => `long-file-name-number-${i}.har`),
   );
+  // narrow: no room for a tab, every file is in the menu
+  await page.setViewportSize({ width: 900, height: 700 });
   await page.getByRole("button", { name: /[0-9]+ more files/ }).click();
   const menu = (await page.getByRole("menu").boundingBox())!;
   expect(menu.x).toBeGreaterThanOrEqual(0);

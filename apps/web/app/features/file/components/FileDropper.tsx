@@ -5,20 +5,14 @@ import { FileOpener } from "./FileOpener";
 import { FileOpenLightSvg } from "./FileOpenLightSvg";
 import { FileOpenDarkSvg } from "./FileOpenDarkSvg";
 import { useDragging } from "../../list/hooks/useDragging";
-import { WrongFile } from "./WrongFile";
-import { openFile } from "../helpers/openFile";
 
-function processDraggedFile(e: DragEvent) {
-  const file = e.dataTransfer?.files[0];
-  if (!file) {
-    return;
-  }
-  openFile(file, <WrongFile name={file.name} />);
-}
+// Dropped files are opened by FileDropZone (the whole page),
+// this zone only shows the highlight.
+const ignoreDrop = () => {};
 
 export const FileDropper = () => {
   const isDark = useDarkMode();
-  const [ref, isDragging] = useDragging<HTMLDivElement>(processDraggedFile);
+  const [ref, isDragging] = useDragging<HTMLDivElement>(ignoreDrop);
 
   return (
     <div

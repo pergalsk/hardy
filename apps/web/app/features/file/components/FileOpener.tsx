@@ -1,15 +1,12 @@
 "use client";
 import React, { useRef } from "react";
-import { openFile } from "../helpers/openFile";
-import { WrongFile } from "./WrongFile";
+import { openHarFiles } from "../helpers/openHarFiles";
 
-const processInputFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-  const file = e.target.files?.[0];
+const processInputFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // copy the files, clearing the input empties its live list
+  const files = Array.from(e.target.files ?? []);
   e.target.value = "";
-  if (!file) {
-    return;
-  }
-  openFile(file, <WrongFile name={file.name} />);
+  openHarFiles(files);
 };
 
 export const FileOpener = ({ children }: { children?: React.ReactNode }) => {
@@ -46,7 +43,8 @@ export const FileOpener = ({ children }: { children?: React.ReactNode }) => {
         ref={ref}
         type="file"
         accept=".har"
-        onChange={processInputFile}
+        multiple
+        onChange={processInputFiles}
         className="hidden"
       />
       {trigger}

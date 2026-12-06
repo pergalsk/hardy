@@ -1,7 +1,8 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import type { ContentValue, Formatter } from "@repo/formatter-core";
 import { contentValueFormatters } from "@repo/formatter-core/registry";
-import { useAppStore } from "../../../store/store";
+import { setStoreFile, renderInFile } from "../../../../src/test-state";
+import { updateView } from "../../../store/views";
 import { Content } from "./Content";
 
 const prettyFormatter: Formatter<ContentValue> = {
@@ -38,18 +39,18 @@ const jsonData = {
 };
 
 beforeEach(() => {
-  useAppStore.setState((state) => ({ ui: { ...state.ui, searchTarget: null } }));
+  setStoreFile();
 });
 
 test("renders without crashing", () => {
-  const { container } = render(
+  const { container } = renderInFile(
     <Content data={{ headers: [], headersSize: 0, content: undefined, bodySize: -1 }} />,
   );
   expect(container).not.toBeEmptyDOMElement();
 });
 
 test("switching from a non-JSON to a JSON entry shows the formatted JSON", () => {
-  const { rerender } = render(<Content data={textData} />);
+  const { rerender } = renderInFile(<Content data={textData} />);
   expect(screen.getByText("hello")).toBeInTheDocument();
 
   rerender(<Content data={jsonData} />);
@@ -58,15 +59,12 @@ test("switching from a non-JSON to a JSON entry shows the formatted JSON", () =>
 });
 
 test("search jump into the body switches to the fallback formatter", () => {
-  render(<Content data={jsonData} searchSection="resBody" />);
+  renderInFile(<Content data={jsonData} searchSection="resBody" />);
   expect(screen.getByText('pretty:{"a":1}')).toBeInTheDocument();
 
   act(() => {
-    useAppStore.setState((state) => ({
-      ui: {
-        ...state.ui,
-        searchTarget: { section: "resBody", label: "", query: "a", key: 1 },
-      },
+    updateView("f1", () => ({
+      searchTarget: { section: "resBody", label: "", query: "a", key: 1 },
     }));
   });
 

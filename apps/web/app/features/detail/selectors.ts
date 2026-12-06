@@ -1,3 +1,5 @@
 import { AppState } from "../../store/store";
+import { selectView } from "../../store/views";
 
-export const selectTab = (state: AppState) => state.ui.tab;
+export const selectTab = (state: AppState, fileId: string) =>
+  selectView(state, fileId).tab;

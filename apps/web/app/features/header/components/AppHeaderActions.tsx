@@ -6,14 +6,14 @@ import {
   selectShowPages,
   selectSortingActive,
 } from "../../settings/selectors";
-import { selectFiles } from "../../file/selectors";
+import { selectActiveFileId, selectFiles } from "../../file/selectors";
 import { selectPinnedIds, selectShowPinnedOnly } from "../../list/selectors";
 import {
-  clearSorting,
+  clearAllSortings,
   setShowPinnedOnly,
   clearAllPinned,
 } from "../../list/actions";
-import { clearFilter } from "../../list/actions";
+import { clearAllFilters } from "../../list/actions";
 import {
   setFilterActive,
   setShowPages,
@@ -33,23 +33,26 @@ import { detailFormatters } from "@repo/formatter-core/registry";
 export function AppHeaderActions(): React.JSX.Element {
   const formatters = detailFormatters.getFormatters("detail") || {};
   const files = useAppStore(selectFiles);
+  const fileId = useAppStore(selectActiveFileId);
   const filterActive = useAppStore(selectFilterActive);
   const sortingActive = useAppStore(selectSortingActive);
   const showPages = useAppStore(selectShowPages);
-  const showPinnedOnly = useAppStore(selectShowPinnedOnly);
-  const pinnedIds = useAppStore(selectPinnedIds);
+  const showPinnedOnly = useAppStore((state) =>
+    selectShowPinnedOnly(state, fileId),
+  );
+  const pinnedIds = useAppStore((state) => selectPinnedIds(state, fileId));
   const detailFormatterId = useAppStore(selectDetailFormatterId);
 
   const isPinnedEmpty = pinnedIds.size === 0;
 
   const handleFilterActive = () => {
     setFilterActive(!filterActive);
-    clearFilter();
+    clearAllFilters();
   };
 
   const handleSortingActive = () => {
     setSortingActive(!sortingActive);
-    clearSorting();
+    clearAllSortings();
   };
 
   const handleShowPages = () => {
@@ -57,26 +60,22 @@ export function AppHeaderActions(): React.JSX.Element {
   };
 
   const handleShowPinnedOnly = () => {
-    setShowPinnedOnly(!showPinnedOnly);
+    setShowPinnedOnly(fileId, !showPinnedOnly);
   };
 
   const handleClearPinned = () => {
-    clearAllPinned();
+    clearAllPinned(fileId);
   };
 
   return (
     <ActionBar>
-      {files.length === 0 && (
-        <>
-          <ActionText>Open</ActionText>
-          <FileOpener>
-            <ActionIcon
-              label="Open file"
-              icon="iconify material-symbols--folder-open-outline-rounded"
-            />
-          </FileOpener>
-        </>
-      )}
+      <ActionText>Open</ActionText>
+      <FileOpener>
+        <ActionIcon
+          label="Open file"
+          icon="iconify material-symbols--folder-open-outline-rounded"
+        />
+      </FileOpener>
 
       <ActionSeparator type="space" />
 
@@ -84,7 +83,7 @@ export function AppHeaderActions(): React.JSX.Element {
         <>
           <ActionText>Search</ActionText>
 
-          <Search />
+          <Search fileId={fileId} />
 
           <ActionSeparator type="line" />
 
@@ -130,7 +129,7 @@ export function AppHeaderActions(): React.JSX.Element {
             icon="iconify material-symbols--bookmark-remove-outline-rounded"
           />
 
-          <ExportHarBtn />
+          <ExportHarBtn fileId={fileId} />
 
           <ActionSeparator type="line" />
 

@@ -1,53 +1,43 @@
 import { render, screen } from "@testing-library/react";
-import type { Har } from "@repo/har-types";
-import {
-  useAppStore,
-  initialFilterState,
-  initialUiState,
-} from "../../../store/store";
+import { useAppStore } from "../../../store/store";
 import { mockHarEntry } from "../../../../src/test-fixtures";
+import {
+  makeHarFile,
+  makeState,
+  makeStateWithFile,
+} from "../../../../src/test-state";
 import { ExportHarBtn } from "./ExportHarBtn";
 
-const openFile = () =>
+const openFile = (url = "") =>
   useAppStore.setState({
-    files: [
-      {
-        fileId: "f1",
-        name: "test.har",
-        size: 0,
-        data: { log: { entries: [mockHarEntry], pages: [] } } as unknown as Har,
-      },
-    ],
-    ui: { ...initialUiState, fileId: "f1", pinnedIds: new Set() },
+    ...makeStateWithFile({}, { filterFields: { url, method: "", status: "" } }),
+    files: [makeHarFile([mockHarEntry])],
   });
 
 beforeEach(() => {
-  useAppStore.setState({
-    files: [],
-    filter: { ...initialFilterState, fields: { ...initialFilterState.fields } },
-    ui: { ...initialUiState, pinnedIds: new Set() },
-  });
+  useAppStore.setState(makeState());
 });
 
 test("renders disabled when no file is open", () => {
-  render(<ExportHarBtn />);
+  render(<ExportHarBtn fileId="f1" />);
   expect(screen.getByRole("button")).toHaveAttribute("aria-disabled", "true");
 });
 
 test("renders enabled when a file is open and entries are visible", () => {
   openFile();
-  render(<ExportHarBtn />);
+  render(<ExportHarBtn fileId="f1" />);
   expect(screen.getByRole("button")).not.toHaveAttribute("aria-disabled");
 });
 
 test("renders disabled when the filter hides all entries", () => {
-  openFile();
-  useAppStore.setState({
-    filter: {
-      ...initialFilterState,
-      fields: { ...initialFilterState.fields, url: "no-such-url-xyz" },
-    },
-  });
-  render(<ExportHarBtn />);
+  openFile("no-such-url-xyz");
+  render(<ExportHarBtn fileId="f1" />);
   expect(screen.getByRole("button")).toHaveAttribute("aria-disabled", "true");
+});
+
+test("exports the file given by fileId, not the active one", () => {
+  openFile();
+  useAppStore.setState({ activeFileId: "other" });
+  render(<ExportHarBtn fileId="f1" />);
+  expect(screen.getByRole("button")).not.toHaveAttribute("aria-disabled");
 });

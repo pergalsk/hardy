@@ -1,7 +1,6 @@
 import { AppState } from "../../store/store";
 
 export const selectFiles = (state: AppState) => state.files;
-export const selectFileId = (state: AppState) => state.ui.fileId;
-
+export const selectActiveFileId = (state: AppState) => state.activeFileId;
 export const selectFileTabs = (state: AppState) =>
-  selectFiles(state).map(({ fileId, name }) => ({ fileId, name }));
+  selectFiles(state).map(({ fileId, label }) => ({ fileId, label }));

@@ -1,5 +1,6 @@
 import React from "react";
 import { useAppStore } from "../../../store/store";
+import { useFileId } from "../../file/FileIdContext";
 import { selectSorting } from "../selectors";
 import { setSorting, clearSorting, setSortInsidePages } from "../actions";
 import ListSortingBtn from "./ListSortingBtn";
@@ -17,12 +18,15 @@ const SORT_FIELDS: { key: SortKey; label: string }[] = [
 ];
 
 export function ListSorting() {
-  const { sortDir, sortBy, sortInsidePages } = useAppStore(selectSorting);
+  const fileId = useFileId();
+  const { sortDir, sortBy, sortInsidePages } = useAppStore((state) =>
+    selectSorting(state, fileId),
+  );
   const isActive = Boolean(sortBy);
 
-  const onFieldClick = (sortKey: SortKey) => setSorting(sortKey);
-  const onToggleInsidePages = (checked: boolean) => setSortInsidePages(checked);
-  const onResetSorting = () => clearSorting();
+  const onFieldClick = (sortKey: SortKey) => setSorting(fileId, sortKey);
+  const onToggleInsidePages = (checked: boolean) => setSortInsidePages(fileId, checked);
+  const onResetSorting = () => clearSorting(fileId);
 
   const panelClasses = isActive
     ? "bg-accent-700 text-white dark:bg-accent-800 dark:text-white"

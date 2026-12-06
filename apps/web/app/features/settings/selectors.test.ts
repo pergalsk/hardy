@@ -1,13 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { detailFormatters } from "@repo/formatter-core/registry";
 
-import type { AppState } from "../../store/store";
 import {
-  initialUiState,
-  initialFilterState,
   initialSettings,
   initialUiPersistentState,
-  initialSortingState,
   initialJsonViewerSettings,
 } from "../../store/store";
 import {
@@ -19,18 +15,7 @@ import {
   selectDetailFormatterId,
   selectUiPersistent,
 } from "./selectors";
-
-const makeState = (overrides: Partial<AppState> = {}): AppState => ({
-  files: [],
-  toasts: [],
-  filter: { ...initialFilterState },
-  ui: { ...initialUiState },
-  uiPersistent: { ...initialUiPersistentState },
-  settings: { ...initialSettings },
-  sorting: { ...initialSortingState },
-  jsonViewer: { ...initialJsonViewerSettings },
-  ...overrides,
-});
+import { makeState } from "../../../src/test-state";
 
 describe("selectSettings", () => {
   it("returns the settings slice", () => {

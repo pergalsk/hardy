@@ -1,4 +1,4 @@
-import { Filter } from "../../../store/store";
+import type { FilterFields } from "../../../store/store";
 import type { ListItem } from "../types";
 
 /**
@@ -21,7 +21,7 @@ import type { ListItem } from "../types";
  *    ["status", "404"]
  *  ]
  */
-const getTokenVectors = (fields: Filter["fields"]) =>
+const getTokenVectors = (fields: FilterFields) =>
   Object.entries(fields).reduce(resolveFields, []);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -63,7 +63,7 @@ const resolveVectors =
  * @param filter
  * @returns map method
  */
-export const markVisible = (fields: Filter["fields"]) => {
+export const markVisible = (fields: FilterFields) => {
   const tokenVectors = getTokenVectors(fields);
 
   return (listItem: ListItem): ListItem => {

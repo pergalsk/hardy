@@ -1,7 +1,7 @@
-import { render } from "@testing-library/react";
+import { renderInFile } from "../../../../src/test-state";
 import { PageRef } from "./PageRef";
 
 test("renders without crashing", () => {
-  const { container } = render(<PageRef pageref="page_1" />);
+  const { container } = renderInFile(<PageRef pageref="page_1" />);
   expect(container).not.toBeEmptyDOMElement();
 });

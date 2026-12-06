@@ -9,21 +9,21 @@ import type { JsonViewerSettings } from "@repo/formatter-core";
 
 export type { JsonViewerSettings };
 
+// Read-only file data. All view state of a file lives in `views`.
 export type File = {
   fileId: string;
   name: string;
+  // unique tab label: "file.har", "file (1).har", ...
+  label: string;
   size: number;
+  lastModified: number;
   data: Har | null;
 };
 
-export type Filter = {
-  visible: boolean;
-  active: boolean;
-  fields: {
-    url: string;
-    method: string;
-    status: string;
-  };
+export type FilterFields = {
+  url: string;
+  method: string;
+  status: string;
 };
 
 export type { SortField };
@@ -51,13 +51,15 @@ export type SearchTarget = {
   key: number;
 };
 
-export type Ui = {
-  fileId: string;
+// Everything the user changes while working with one file.
+export type FileView = {
   rowId: number;
   pinnedIds: Set<number>;
   showPinnedOnly: boolean;
   tab: TabCode;
-  searchTarget?: SearchTarget | null;
+  searchTarget: SearchTarget | null;
+  filterFields: FilterFields;
+  sorting: Sorting;
 };
 
 export type UiPersistent = {
@@ -75,12 +77,12 @@ export type Settings = {
 
 export type AppState = {
   files: File[];
+  // only the top level decides which file is shown
+  activeFileId: string;
+  views: Record<string, FileView>;
   toasts: Toast[];
-  filter: Filter;
-  ui: Ui;
   uiPersistent: UiPersistent;
   settings: Settings;
-  sorting: Sorting;
   jsonViewer: JsonViewerSettings;
 };
 
@@ -90,25 +92,24 @@ export const initialSortingState: Sorting = {
   sortInsidePages: false,
 };
 
-export const initialFilterFieldsState: Filter["fields"] = {
+export const initialFilterFieldsState: FilterFields = {
   url: "",
   method: "",
   status: "",
 };
 
-export const initialFilterState: Filter = {
-  visible: false,
-  active: false,
-  fields: { ...initialFilterFieldsState },
-};
-
-export const initialUiState: Ui = {
-  fileId: "",
+// A new file starts with default values (not copied from another file).
+export const createFileView = (): FileView => ({
   rowId: 0,
   pinnedIds: new Set<number>(),
   showPinnedOnly: false,
   tab: "REQ",
-};
+  searchTarget: null,
+  filterFields: { ...initialFilterFieldsState },
+  sorting: { ...initialSortingState },
+});
+
+export const initialFileView: FileView = createFileView();
 
 // default settings exported so other modules can reset to them
 export const initialSettings: Settings = {
@@ -144,12 +145,11 @@ const settingsStorage: PersistStorage<PersistedState> | undefined =
 
 const initialState: AppState = {
   files: [],
+  activeFileId: "",
+  views: {},
   toasts: [],
-  filter: { ...initialFilterState },
-  ui: { ...initialUiState },
   uiPersistent: { ...initialUiPersistentState },
   settings: { ...initialSettings },
-  sorting: { ...initialSortingState },
   jsonViewer: { ...initialJsonViewerSettings },
 };
 

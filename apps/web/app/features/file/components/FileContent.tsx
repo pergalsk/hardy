@@ -1,6 +1,7 @@
 import React from "react";
 import { useShallow } from "zustand/shallow";
 import { useAppStore } from "../../../store/store";
+import { useFileId } from "../FileIdContext";
 import {
   selectDetailFormatterId,
   selectFilterActive,
@@ -19,7 +20,8 @@ export function FileContent(): React.JSX.Element {
   const sortingActive = useAppStore(selectSortingActive);
   const detailFormatterId = useAppStore(selectDetailFormatterId);
   // useShallow prevents re-renders when selectEntry returns a new object with the same field values.
-  const entry = useAppStore(useShallow(selectEntry));
+  const fileId = useFileId();
+  const entry = useAppStore(useShallow((state) => selectEntry(state, fileId)));
 
   const formatFn = detailFormatterId
     ? detailFormatters.getFormatter("detail", detailFormatterId)?.format

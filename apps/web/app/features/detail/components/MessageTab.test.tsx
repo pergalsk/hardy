@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { renderInFile } from "../../../../src/test-state";
+import { screen } from "@testing-library/react";
 import { SEARCH_SECTIONS, searchSectionSelector } from "../../search/sections";
 import { MessageTab } from "./MessageTab";
 
 const renderTab = (content: string | undefined) =>
-  render(
+  renderInFile(
     <MessageTab
       data={{
         headers: [{ name: "Content-Type", value: "text/plain" }],

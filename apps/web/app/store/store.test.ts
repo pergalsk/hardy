@@ -6,13 +6,12 @@ vi.mock("zustand/middleware", () => ({
 }));
 
 import { createStore, type StoreApi } from "zustand/vanilla";
-import type { Har } from "@repo/har-types";
 import type { AppState } from "./store";
+import { makeFile } from "../../src/test-state";
 import {
   initialSortingState,
-  initialFilterState,
   initialFilterFieldsState,
-  initialUiState,
+  createFileView,
   initialSettings,
   initialUiPersistentState,
   initialJsonViewerSettings,
@@ -31,19 +30,24 @@ describe("store – initial state constants", () => {
     expect(initialFilterFieldsState.status).toBe("");
   });
 
-  it("initialFilterState has expected defaults", () => {
-    expect(initialFilterState.visible).toBe(false);
-    expect(initialFilterState.active).toBe(false);
-    expect(initialFilterState.fields).toEqual(initialFilterFieldsState);
+  it("createFileView gives default view state", () => {
+    const view = createFileView();
+    expect(view.rowId).toBe(0);
+    expect(view.pinnedIds).toBeInstanceOf(Set);
+    expect(view.pinnedIds.size).toBe(0);
+    expect(view.showPinnedOnly).toBe(false);
+    expect(view.tab).toBe("REQ");
+    expect(view.searchTarget).toBeNull();
+    expect(view.filterFields).toEqual(initialFilterFieldsState);
+    expect(view.sorting).toEqual(initialSortingState);
   });
 
-  it("initialUiState has expected defaults", () => {
-    expect(initialUiState.fileId).toBe("");
-    expect(initialUiState.rowId).toBe(0);
-    expect(initialUiState.pinnedIds).toBeInstanceOf(Set);
-    expect(initialUiState.pinnedIds.size).toBe(0);
-    expect(initialUiState.showPinnedOnly).toBe(false);
-    expect(initialUiState.tab).toBe("REQ");
+  it("createFileView gives every file its own objects", () => {
+    const a = createFileView();
+    const b = createFileView();
+    expect(a.pinnedIds).not.toBe(b.pinnedIds);
+    expect(a.filterFields).not.toBe(b.filterFields);
+    expect(a.sorting).not.toBe(b.sorting);
   });
 
   it("initialSettings has expected defaults", () => {
@@ -78,12 +82,11 @@ describe("store – isolated createStore instances", () => {
 
   const makeState = (overrides: Partial<AppState> = {}): AppState => ({
     files: [],
+    activeFileId: "",
+    views: {},
     toasts: [],
-    filter: { ...initialFilterState },
-    ui: { ...initialUiState },
     uiPersistent: { ...initialUiPersistentState },
     settings: { ...initialSettings },
-    sorting: { ...initialSortingState },
     jsonViewer: { ...initialJsonViewerSettings },
     ...overrides,
   });
@@ -104,13 +107,14 @@ describe("store – isolated createStore instances", () => {
     const storeA = createStore<AppState>()(() => makeState());
     const storeB = createStore<AppState>()(() => makeState());
 
-    storeA.setState({ files: [{ fileId: "a", name: "a.har", size: 100, data: {} as unknown as Har }] });
+    storeA.setState({ files: [makeFile({ fileId: "a" })] });
 
     expect(storeA.getState().files).toHaveLength(1);
     expect(storeB.getState().files).toHaveLength(0);
   });
 
-  it("ui.tab defaults to REQ", () => {
-    expect(store.getState().ui.tab).toBe("REQ");
+  it("starts without an active file", () => {
+    expect(store.getState().activeFileId).toBe("");
+    expect(store.getState().views).toEqual({});
   });
 });

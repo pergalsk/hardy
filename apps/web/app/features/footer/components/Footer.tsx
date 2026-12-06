@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { NA } from "@repo/ui/na";
 import { useAppStore } from "../../../store/store";
 import { selectHarData, selectFileSize } from "../../../core/selectors";
+import { selectActiveFileId } from "../../file/selectors";
 import { useListView } from "../../list/hooks/useListView";
 import { deriveFooterData } from "../helpers/deriveFooterData";
 import { formatNumber } from "../../../core/helpers/formatNumber";
@@ -21,9 +22,10 @@ export function FooterEmpty() {
 }
 
 export function Footer() {
-  const harData = useAppStore(selectHarData);
-  const fileSize = useAppStore(selectFileSize);
-  const { visibleCount } = useListView();
+  const fileId = useAppStore(selectActiveFileId);
+  const harData = useAppStore((state) => selectHarData(state, fileId));
+  const fileSize = useAppStore((state) => selectFileSize(state, fileId));
+  const { visibleCount } = useListView(fileId);
 
   const data = useMemo(
     () => deriveFooterData(harData, fileSize),

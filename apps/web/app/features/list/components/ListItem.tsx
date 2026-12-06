@@ -1,4 +1,5 @@
 import React, { useCallback } from "react";
+import { useFileId } from "../../file/FileIdContext";
 import { setRowId, togglePinnedRow } from "../actions";
 import type { ListItem as ListItemType } from "../types";
 import { Method } from "@repo/ui/method";
@@ -21,6 +22,7 @@ function ListItemComponent({
   isSelected: boolean;
   isPinned: boolean;
 }): React.JSX.Element {
+  const fileId = useFileId();
   const {
     pageref,
     status,
@@ -44,8 +46,11 @@ function ListItemComponent({
     ? "iconify material-symbols--bookmark-check-rounded text-lg text-yellow-600"
     : "iconify material-symbols--bookmark-outline-rounded hover:text-accent-700 dark:text-mirage-200 dark:hover:text-accent-200 text-lg";
 
-  const handleRowClick = useCallback(() => setRowId($$id), [$$id]);
-  const handlePinClick = useCallback(() => togglePinnedRow($$id), [$$id]);
+  const handleRowClick = useCallback(() => setRowId(fileId, $$id), [fileId, $$id]);
+  const handlePinClick = useCallback(
+    () => togglePinnedRow(fileId, $$id),
+    [fileId, $$id],
+  );
 
   return (
     <ListItemWrapper

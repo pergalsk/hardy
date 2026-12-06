@@ -2,29 +2,30 @@
 
 import React from "react";
 import { useAppStore } from "../../../store/store";
-import { selectFilter } from "../selectors";
+import { useFileId } from "../../file/FileIdContext";
+import { selectFilterFields } from "../selectors";
 import { setFilterFields, clearFilter } from "../actions";
-import { Filter } from "../../../store/store";
 import { Tooltip } from "@repo/ui/tooltip";
 
 export function ListFilter() {
-  const filter: Filter = useAppStore(selectFilter);
+  const fileId = useFileId();
+  const fields = useAppStore((state) => selectFilterFields(state, fileId));
 
-  const { url, status, method } = filter.fields;
+  const { url, status, method } = fields;
 
   const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const url = e.target.value;
-    setFilterFields({ ...filter.fields, url });
+    setFilterFields(fileId, { ...fields, url });
   };
 
   const handleStatusChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const status = e.target.value;
-    setFilterFields({ ...filter.fields, status });
+    setFilterFields(fileId, { ...fields, status });
   };
 
   const handleMethodChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const method = e.target.value;
-    setFilterFields({ ...filter.fields, method });
+    setFilterFields(fileId, { ...fields, method });
   };
 
   const isFilled: boolean = !!(url.trim() || status.trim() || method.trim());
@@ -90,7 +91,7 @@ export function ListFilter() {
           type="button"
           aria-label="Clear filter"
           className={`${highlightButtonClasses} flex rounded-md p-1 text-xl`}
-          onClick={() => isFilled && clearFilter()}
+          onClick={() => isFilled && clearFilter(fileId)}
           aria-disabled={!isFilled || undefined}
         >
           <span className="iconify material-symbols--delete-outline-rounded my-auto"></span>

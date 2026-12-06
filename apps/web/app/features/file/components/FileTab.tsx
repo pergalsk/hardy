@@ -25,9 +25,11 @@ function FileTabInfo({ file }: { file: File }): React.JSX.Element {
 }
 
 // the active tab has the accent color, all others are neutral
+// the header is dark in light and dark mode, so one subtle style fits both:
+// near-transparent, muted text, no border, a bit stronger on hover
 const ACTIVE = "bg-accent-700 text-white";
 const INACTIVE =
-  "bg-slate-300 text-slate-800 hover:bg-slate-200 dark:bg-slate-600 dark:text-slate-100 dark:hover:bg-slate-500";
+  "bg-white/5 text-slate-400 hover:bg-white/10 hover:text-slate-200";
 
 export function FileTab({ file, isActive }: FileTabProps): React.JSX.Element {
   const { label, fileId } = file;

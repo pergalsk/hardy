@@ -43,7 +43,7 @@ export function FileTabsMenu({ files }: { files: File[] }): React.JSX.Element {
           aria-haspopup="menu"
           aria-expanded={isOpen}
           onClick={() => setOpen(!isOpen)}
-          className="flex h-8 w-14 items-center justify-center gap-0.5 rounded-md bg-slate-300 text-sm font-bold text-slate-800 transition-colors duration-200 hover:bg-slate-200 dark:bg-slate-600 dark:text-slate-100 dark:hover:bg-slate-500"
+          className="flex h-8 w-14 items-center justify-center gap-0.5 rounded-md bg-white/5 text-sm font-bold text-slate-400 transition-colors duration-200 hover:bg-white/10 hover:text-slate-200"
         >
           <span>{files.length}</span>
           <span className="iconify material-symbols--keyboard-arrow-down-rounded text-xl"></span>

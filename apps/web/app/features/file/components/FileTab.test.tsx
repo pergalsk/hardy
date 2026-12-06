@@ -97,5 +97,5 @@ test("the active tab has the accent color, other tabs are neutral", () => {
 
   rerender(<FileTab file={files[0]!} isActive={false} />);
   expect(screen.getByRole("tab")).not.toHaveClass("bg-accent-700");
-  expect(screen.getByRole("tab")).toHaveClass("bg-slate-300");
+  expect(screen.getByRole("tab")).toHaveClass("bg-white/5");
 });

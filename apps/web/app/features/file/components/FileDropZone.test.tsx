@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { FileDropZone } from "./FileDropZone";
+import { FileDropZone, useIsDragging } from "./FileDropZone";
 import * as openHarFiles from "../helpers/openHarFiles";
 
 afterEach(() => vi.restoreAllMocks());
@@ -31,4 +31,17 @@ test("opens all dropped files, also when dropped on a child", () => {
   drop(screen.getByText("content"), files);
 
   expect(open).toHaveBeenCalledWith(files);
+});
+
+test("tells nested components while files are dragged over the page", () => {
+  const Probe = () => <p>{useIsDragging() ? "dragging" : "idle"}</p>;
+  render(
+    <FileDropZone>
+      <Probe />
+    </FileDropZone>,
+  );
+  expect(screen.getByText("idle")).toBeInTheDocument();
+
+  fireEvent.dragEnter(screen.getByText("idle"));
+  expect(screen.getByText("dragging")).toBeInTheDocument();
 });

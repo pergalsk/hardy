@@ -1,6 +1,5 @@
 import React from "react";
-import { useAppStore } from "../../../store/store";
-import { useFileId } from "../../file/FileIdContext";
+import { useFileId, useFileStore } from "../../file/FileIdContext";
 import { selectSorting } from "../selectors";
 import { setSorting, clearSorting, setSortInsidePages } from "../actions";
 import ListSortingBtn from "./ListSortingBtn";
@@ -19,9 +18,7 @@ const SORT_FIELDS: { key: SortKey; label: string }[] = [
 
 export function ListSorting() {
   const fileId = useFileId();
-  const { sortDir, sortBy, sortInsidePages } = useAppStore((state) =>
-    selectSorting(state, fileId),
-  );
+  const { sortDir, sortBy, sortInsidePages } = useFileStore(selectSorting);
   const isActive = Boolean(sortBy);
 
   const onFieldClick = (sortKey: SortKey) => setSorting(fileId, sortKey);

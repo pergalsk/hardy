@@ -1,6 +1,6 @@
 import React from "react";
 import type { TabCode } from "../../../store/store";
-import { useFileId, useFileStore } from "../../file/FileIdContext";
+import { useFileId, useFileSelector } from "../../file/FileIdContext";
 import { selectTab } from "../selectors";
 import { setTab } from "../actions";
 
@@ -45,7 +45,7 @@ const tabsDef: Tab[] = [
 
 export function DetailButtons(): React.JSX.Element {
   const fileId = useFileId();
-  const tabCode = useFileStore(selectTab);
+  const tabCode = useFileSelector(selectTab);
 
   return (
     <div className="flex gap-2">

@@ -1,14 +1,14 @@
 "use client";
 
 import React from "react";
-import { useFileId, useFileStore } from "../../file/FileIdContext";
+import { useFileId, useFileSelector } from "../../file/FileIdContext";
 import { selectFilterFields } from "../selectors";
 import { setFilterFields, clearFilter } from "../actions";
 import { Tooltip } from "@repo/ui/tooltip";
 
 export function ListFilter() {
   const fileId = useFileId();
-  const fields = useFileStore(selectFilterFields);
+  const fields = useFileSelector(selectFilterFields);
 
   const { url, status, method } = fields;
 

@@ -2,7 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import type { MessageData } from "../types";
 import type { SearchSection } from "../../search/types";
-import { useFileStore } from "../../file/FileIdContext";
+import { useFileSelector } from "../../file/FileIdContext";
 import { selectSearchTarget } from "../../search/selectors";
 import { findHeader } from "../../../core/helpers/findHeader";
 import { parseMimeType } from "../../../core/helpers/parseMimeType";
@@ -33,7 +33,7 @@ export function Content({
   const { activeId, setActiveId, formatFn } = useFormatterSelection(formatterList);
 
   // switch to the raw formatter when search jumps here, so the match is visible
-  const searchTarget = useFileStore(selectSearchTarget);
+  const searchTarget = useFileSelector(selectSearchTarget);
   const [appliedSearchKey, setAppliedSearchKey] = useState<number>();
   if (searchTarget && searchTarget.key !== appliedSearchKey) {
     setAppliedSearchKey(searchTarget.key);

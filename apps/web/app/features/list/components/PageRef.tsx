@@ -1,5 +1,5 @@
 import { selectHarData } from "../../../core/selectors";
-import { useFileStore } from "../../file/FileIdContext";
+import { useFileSelector } from "../../file/FileIdContext";
 import { Url } from "@repo/ui/url";
 import { getUrlParts } from "../../../core/helpers/getUrlParts";
 
@@ -10,7 +10,7 @@ export function PageRef({
   pageref: string | undefined;
   counts?: number;
 }) {
-  const harData = useFileStore(selectHarData);
+  const harData = useFileSelector(selectHarData);
   const pages = harData?.pages || [];
   const title = pages.find((page) => page.id === pageref)?.title || null;
 

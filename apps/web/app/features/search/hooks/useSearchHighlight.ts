@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
-import { useFileStore } from "../../file/FileIdContext";
+import { useFileSelector } from "../../file/FileIdContext";
 import { selectSearchTarget } from "../selectors";
 import { selectRowId } from "../../list/selectors";
 import { highlightText, clearHighlight } from "../helpers/highlightText";
@@ -11,8 +11,8 @@ import { searchSectionSelector } from "../sections";
  * and scrolls the list to the selected row.
  */
 export function useSearchHighlight(rootRef: RefObject<HTMLElement | null>): void {
-  const target = useFileStore(selectSearchTarget);
-  const rowId = useFileStore(selectRowId);
+  const target = useFileSelector(selectSearchTarget);
+  const rowId = useFileSelector(selectRowId);
 
   useEffect(() => {
     const root = rootRef.current;

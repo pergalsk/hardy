@@ -17,7 +17,7 @@ export function useFileId(): string {
 }
 
 /** Store selector for the file of the nearest FileIdProvider. */
-export function useFileStore<T>(
+export function useFileSelector<T>(
   selector: (state: AppState, fileId: string) => T,
 ): T {
   const fileId = useFileId();

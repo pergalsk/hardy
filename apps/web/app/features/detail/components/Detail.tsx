@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from "react";
-import { useFileStore } from "../../file/FileIdContext";
+import { useFileSelector } from "../../file/FileIdContext";
 import { selectTab } from "../selectors";
 import { selectRawEntry } from "../../../core/selectors";
 import { getTabData } from "../helpers/detailEntry";
@@ -12,8 +12,8 @@ import { useSearchHighlight } from "../../search/hooks/useSearchHighlight";
 import { SEARCH_SECTIONS } from "../../search/sections";
 
 export function Detail(): React.JSX.Element {
-  const tab = useFileStore(selectTab);
-  const rawEntry = useFileStore(selectRawEntry);
+  const tab = useFileSelector(selectTab);
+  const rawEntry = useFileSelector(selectRawEntry);
   const tabData = useMemo(
     () => (rawEntry ? getTabData(rawEntry, tab) : null),
     [rawEntry, tab],

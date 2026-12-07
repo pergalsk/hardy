@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import {
   detailTab,
+  fixturePath,
   filterInput,
   formatterIcon,
   hasSearchHighlight,
@@ -164,6 +165,24 @@ test.describe("global search", () => {
     await expect.poll(() => hasSearchHighlight(page)).toBe(false);
   });
 
-  // Not possible yet: a second file can not be opened.
-  test.fixme("searches only in the current file", async () => {});
+  test("searches only in the current file", async ({ page }) => {
+    const chooserPromise = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Open another file" }).click();
+    await (await chooserPromise).setFiles(fixturePath("second.har"));
+    await expect(page.getByRole("tab", { name: "second.har" })).toBeVisible();
+
+    // second.har is active: a word from basic.har is not found
+    await search(page, "login");
+    await expect(dialog(page).getByText("No results")).toBeVisible();
+    await input(page).fill("only-in-second");
+    await expect(dialog(page).getByText("1 results in 1 entries")).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // basic.har is active: the word from second.har is not found
+    await page.getByRole("tab", { name: "basic.har" }).click();
+    await search(page, "only-in-second");
+    await expect(dialog(page).getByText("No results")).toBeVisible();
+    await input(page).fill("login");
+    await expect(dialog(page).getByText(/results in/)).toBeVisible();
+  });
 });

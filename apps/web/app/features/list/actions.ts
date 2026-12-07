@@ -1,47 +1,31 @@
-import {
-  useAppStore,
-  Filter,
-  SortField,
-  initialFilterFieldsState,
-} from "../../store/store";
+import type { Sorting as FileViewSorting } from "../../store/store";
+import { SortField, FilterFields, initialFilterFieldsState } from "../../store/store";
+import { updateView, updateAllViews } from "../../store/views";
 
-export const setRowId = (rowId: number) =>
-  useAppStore.setState((state) => ({
-    ui: { ...state.ui, rowId, searchTarget: null },
-  }));
+export const setRowId = (fileId: string, rowId: number) =>
+  updateView(fileId, () => ({ rowId, searchTarget: null }));
 
-export const setShowPinnedOnly = (showPinnedOnly: boolean) =>
-  useAppStore.setState((state) => ({
-    ui: { ...state.ui, showPinnedOnly },
-  }));
+export const setShowPinnedOnly = (fileId: string, showPinnedOnly: boolean) =>
+  updateView(fileId, () => ({ showPinnedOnly }));
 
-export const setFilter = (newFilter: Filter) =>
-  useAppStore.setState((state) => ({
-    filter: { ...state.filter, ...newFilter },
-  }));
+export const clearFilter = (fileId: string) =>
+  updateView(fileId, () => ({ filterFields: { ...initialFilterFieldsState } }));
 
-export const clearFilter = () =>
-  useAppStore.setState((state) => ({
-    filter: {
-      ...state.filter,
-      fields: { ...initialFilterFieldsState },
-    },
-  }));
+// the filter panel is one setting for all files, so hiding it clears every filter
+export const clearAllFilters = () =>
+  updateAllViews(() => ({ filterFields: { ...initialFilterFieldsState } }));
 
-export const setFilterFields = (newFilterFields: Filter["fields"]) =>
-  useAppStore.setState((state) => ({
-    filter: {
-      ...state.filter,
-      fields: { ...state.filter.fields, ...newFilterFields },
-    },
+export const setFilterFields = (fileId: string, newFilterFields: FilterFields) =>
+  updateView(fileId, (view) => ({
+    filterFields: { ...view.filterFields, ...newFilterFields },
   }));
 
 export const setSorting = (
+  fileId: string,
   sortBy?: SortField,
   dir?: "asc" | "desc",
 ) =>
-  useAppStore.setState((state) => {
-    const current = state.sorting;
+  updateView(fileId, ({ sorting: current }) => {
     if (!sortBy) {
       return { sorting: { ...current, sortBy: undefined, sortDir: "asc" } };
     }
@@ -55,51 +39,43 @@ export const setSorting = (
     return { sorting: { ...current, sortBy, sortDir: newDir } };
   });
 
-export const setSortInsidePages = (inside: boolean) =>
-  useAppStore.setState((state) => ({
-    sorting: { ...state.sorting, sortInsidePages: inside },
+export const setSortInsidePages = (fileId: string, inside: boolean) =>
+  updateView(fileId, ({ sorting }) => ({
+    sorting: { ...sorting, sortInsidePages: inside },
   }));
 
-export const toggleSortInsidePages = () =>
-  useAppStore.setState((state) => ({
-    sorting: {
-      ...state.sorting,
-      sortInsidePages: !state.sorting.sortInsidePages,
-    },
+export const toggleSortInsidePages = (fileId: string) =>
+  updateView(fileId, ({ sorting }) => ({
+    sorting: { ...sorting, sortInsidePages: !sorting.sortInsidePages },
   }));
 
-export const clearSorting = () =>
-  useAppStore.setState((state) => ({
-    sorting: {
-      ...state.sorting,
-      sortBy: undefined,
-      sortDir: "asc",
-      sortInsidePages: false,
-    },
-  }));
+const clearedSorting = (sorting: FileViewSorting): FileViewSorting => ({
+  ...sorting,
+  sortBy: undefined,
+  sortDir: "asc",
+  sortInsidePages: false,
+});
 
-export const clearAllPinned = () =>
-  useAppStore.setState((state) => ({
-    ui: {
-      ...state.ui,
-      pinnedIds: new Set(),
-      showPinnedOnly: false,
-    },
-  }));
+export const clearSorting = (fileId: string) =>
+  updateView(fileId, ({ sorting }) => ({ sorting: clearedSorting(sorting) }));
 
-export const togglePinnedRow = (rowId: number) =>
-  useAppStore.setState((state) => {
-    const pinnedIds = new Set(state.ui.pinnedIds);
+// the sorting panel is one setting for all files, so hiding it clears every sorting
+export const clearAllSortings = () =>
+  updateAllViews(({ sorting }) => ({ sorting: clearedSorting(sorting) }));
+
+export const clearAllPinned = (fileId: string) =>
+  updateView(fileId, () => ({ pinnedIds: new Set(), showPinnedOnly: false }));
+
+export const togglePinnedRow = (fileId: string, rowId: number) =>
+  updateView(fileId, (view) => {
+    const pinnedIds = new Set(view.pinnedIds);
     if (pinnedIds.has(rowId)) {
       pinnedIds.delete(rowId);
     } else {
       pinnedIds.add(rowId);
     }
     return {
-      ui: {
-        ...state.ui,
-        pinnedIds,
-        showPinnedOnly: pinnedIds.size > 0 ? state.ui.showPinnedOnly : false,
-      },
+      pinnedIds,
+      showPinnedOnly: pinnedIds.size > 0 ? view.showPinnedOnly : false,
     };
   });

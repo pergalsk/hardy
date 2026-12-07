@@ -1,45 +1,24 @@
 import { describe, it, expect } from "vitest";
-
-import type { AppState } from "../../store/store";
-import {
-  initialUiState,
-  initialFilterState,
-  initialSettings,
-  initialUiPersistentState,
-  initialSortingState,
-  initialJsonViewerSettings,
-} from "../../store/store";
 import { selectTab } from "./selectors";
+import { makeState, makeView } from "../../../src/test-state";
 
-const makeState = (overrides: Partial<AppState> = {}): AppState => ({
-  files: [],
-  toasts: [],
-  filter: { ...initialFilterState },
-  ui: { ...initialUiState },
-  uiPersistent: { ...initialUiPersistentState },
-  settings: { ...initialSettings },
-  sorting: { ...initialSortingState },
-  jsonViewer: { ...initialJsonViewerSettings },
-  ...overrides,
-});
+const stateWithTab = (fileId: string, tab: "REQ" | "RES" | "COO" | "TIM") =>
+  makeState({ views: { [fileId]: makeView({ tab }) } });
 
 describe("selectTab", () => {
   it("returns default tab REQ", () => {
-    expect(selectTab(makeState())).toBe("REQ");
+    expect(selectTab(makeState(), "f1")).toBe("REQ");
   });
 
-  it("returns the active tab code", () => {
-    const state = makeState({ ui: { ...initialUiState, tab: "RES" } });
-    expect(selectTab(state)).toBe("RES");
+  it.each(["RES", "COO", "TIM"] as const)("returns the %s tab", (tab) => {
+    expect(selectTab(stateWithTab("f1", tab), "f1")).toBe(tab);
   });
 
-  it("returns COO tab", () => {
-    const state = makeState({ ui: { ...initialUiState, tab: "COO" } });
-    expect(selectTab(state)).toBe("COO");
-  });
-
-  it("returns TIM tab", () => {
-    const state = makeState({ ui: { ...initialUiState, tab: "TIM" } });
-    expect(selectTab(state)).toBe("TIM");
+  it("keeps the tab of each file", () => {
+    const state = makeState({
+      views: { a: makeView({ tab: "RES" }), b: makeView({ tab: "TIM" }) },
+    });
+    expect(selectTab(state, "a")).toBe("RES");
+    expect(selectTab(state, "b")).toBe("TIM");
   });
 });

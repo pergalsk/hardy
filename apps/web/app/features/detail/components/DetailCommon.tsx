@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { NA } from "@repo/ui/na";
-import { useAppStore } from "../../../store/store";
+import { useFileSelector } from "../../file/FileIdContext";
 import { selectRawEntry } from "../../../core/selectors";
 import { getCommonData } from "../helpers/detailEntry";
 import { Url } from "@repo/ui/url";
@@ -13,7 +13,7 @@ import UrlDetailsModal from "./UrlDetailsModal";
 import { SEARCH_SECTIONS, searchSectionProps } from "../../search/sections";
 
 export function DetailCommon(): React.JSX.Element | null {
-  const rawEntry = useAppStore(selectRawEntry);
+  const rawEntry = useFileSelector(selectRawEntry);
   const data = useMemo(
     () => (rawEntry ? getCommonData(rawEntry) : null),
     [rawEntry],

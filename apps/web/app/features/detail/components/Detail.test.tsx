@@ -1,6 +1,12 @@
-import { render, screen, fireEvent } from "@testing-library/react";
-import type { Har } from "@repo/har-types";
+import { screen, fireEvent } from "@testing-library/react";
 import { useAppStore } from "../../../store/store";
+import { updateView } from "../../../store/views";
+import {
+  renderInFile,
+  setStoreFile,
+  makeHarFile,
+  viewOf,
+} from "../../../../src/test-state";
 import { mockHarEntry } from "../../../../src/test-fixtures";
 import { Detail } from "./Detail";
 
@@ -16,17 +22,8 @@ const entry = {
 };
 
 beforeEach(() => {
-  useAppStore.setState({
-    files: [
-      {
-        fileId: "f1",
-        name: "test.har",
-        size: 0,
-        data: { log: { entries: [entry], pages: [] } } as unknown as Har,
-      },
-    ],
-    ui: { fileId: "f1", rowId: 0, pinnedIds: new Set(), showPinnedOnly: false, tab: "REQ" },
-  });
+  setStoreFile();
+  useAppStore.setState({ files: [makeHarFile([entry])] });
 });
 
 const sectionNames = (container: HTMLElement) =>
@@ -41,47 +38,47 @@ describe("Detail — tab content", () => {
     ["Cookies", ["url", "reqCookie", "resCookie"]],
     ["Timing", ["url"]],
   ])("%s tab shows its search sections", (name, sections) => {
-    const { container } = render(<Detail />);
+    const { container } = renderInFile(<Detail />);
     fireEvent.click(screen.getByRole("button", { name: new RegExp(name, "i") }));
     expect(sectionNames(container)).toEqual(sections);
   });
 
   it("renders no sections when the selected row has no entry", () => {
-    useAppStore.setState({ ui: { ...useAppStore.getState().ui, rowId: 99 } });
-    const { container } = render(<Detail />);
+    updateView("f1", () => ({ rowId: 99 }));
+    const { container } = renderInFile(<Detail />);
     expect(sectionNames(container)).toEqual([]);
   });
 });
 
 describe("Detail — tab switching", () => {
   it("shows the Request tab content by default", () => {
-    render(<Detail />);
-    expect(useAppStore.getState().ui.tab).toBe("REQ");
+    renderInFile(<Detail />);
+    expect(viewOf().tab).toBe("REQ");
     expect(screen.getByRole("button", { name: /request/i })).toBeInTheDocument();
   });
 
   it("clicking the Response tab switches to RES", () => {
-    render(<Detail />);
+    renderInFile(<Detail />);
     fireEvent.click(screen.getByRole("button", { name: /response/i }));
-    expect(useAppStore.getState().ui.tab).toBe("RES");
+    expect(viewOf().tab).toBe("RES");
   });
 
   it("clicking the Cookies tab switches to COO", () => {
-    render(<Detail />);
+    renderInFile(<Detail />);
     fireEvent.click(screen.getByRole("button", { name: /cookies/i }));
-    expect(useAppStore.getState().ui.tab).toBe("COO");
+    expect(viewOf().tab).toBe("COO");
   });
 
   it("clicking the Timing tab switches to TIM", () => {
-    render(<Detail />);
+    renderInFile(<Detail />);
     fireEvent.click(screen.getByRole("button", { name: /timing/i }));
-    expect(useAppStore.getState().ui.tab).toBe("TIM");
+    expect(viewOf().tab).toBe("TIM");
   });
 
   it("clicking Request tab after switching returns to REQ", () => {
-    render(<Detail />);
+    renderInFile(<Detail />);
     fireEvent.click(screen.getByRole("button", { name: /response/i }));
     fireEvent.click(screen.getByRole("button", { name: /request/i }));
-    expect(useAppStore.getState().ui.tab).toBe("REQ");
+    expect(viewOf().tab).toBe("REQ");
   });
 });

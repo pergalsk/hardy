@@ -1,12 +1,12 @@
 import type { Entry } from "@repo/har-types";
-import type { Filter, Sorting } from "../../../store/store";
+import type { FilterFields, Sorting } from "../../../store/store";
 import type { ListItem, SortField } from "../types";
 import { deriveListData } from "./deriveListData";
 import { markVisible } from "./filter";
 import { groupByProperty } from "./groupByProperty";
 
 export type ListSettings = {
-  filterFields: Filter["fields"];
+  filterFields: FilterFields;
   showPinnedOnly: boolean;
   pinnedIds: Set<number>;
   sorting: Sorting;

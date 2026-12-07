@@ -1,38 +1,51 @@
 import {
   useAppStore,
-  AppState,
-  File,
-  initialFilterFieldsState,
+  createFileView,
+  type AppState,
+  type File,
 } from "../../store/store";
+import { uniqueFileLabel } from "./helpers/fileLabel";
 
-// File session: the only place that decides what resets
-// when a file is opened, switched or closed.
+// File session: the only place that decides what happens to the open files
+// and to their view state when a file is opened, switched or closed.
+// Every file keeps its own view state (selection, pins, filter, sorting, ...).
 
-// State for showing `fileId` with a clean row selection, pins and filter.
-const activate = (state: AppState, fileId: string): Partial<AppState> => ({
-  ui: {
-    ...state.ui,
-    fileId,
-    rowId: 0,
-    searchTarget: null,
-    pinnedIds: new Set<number>(),
-    showPinnedOnly: false,
-  },
-  filter: {
-    ...state.filter,
-    fields: { ...initialFilterFieldsState },
-  },
-});
+export type NewFile = Omit<File, "label">;
 
-export const openFile = (file: File) =>
+/** The open file that is the same as the given one (name + size + last modified). */
+export const findSameFile = (
+  files: File[],
+  { name, size, lastModified }: Pick<File, "name" | "size" | "lastModified">,
+) =>
+  files.find(
+    (file) =>
+      file.name === name &&
+      file.size === size &&
+      file.lastModified === lastModified,
+  );
+
+export const openFile = (file: NewFile) =>
   useAppStore.setState((state) => ({
-    files: [...state.files, file],
-    ...activate(state, file.fileId),
+    files: [
+      ...state.files,
+      {
+        ...file,
+        label: uniqueFileLabel(
+          file.name,
+          state.files.map((f) => f.label),
+        ),
+      },
+    ],
+    views: { ...state.views, [file.fileId]: createFileView() },
+    activeFileId: file.fileId,
   }));
 
 export const switchFile = (fileId: string) =>
-  useAppStore.setState((state) =>
-    fileId === state.ui.fileId ? {} : activate(state, fileId),
+  useAppStore.setState((state: AppState) =>
+    fileId === state.activeFileId ||
+    !state.files.some((file) => file.fileId === fileId)
+      ? {}
+      : { activeFileId: fileId },
   );
 
 // Closing the active file selects the previous one (like browsers),
@@ -43,12 +56,12 @@ export const closeFile = (fileId: string) =>
     if (index === -1) {
       return {};
     }
-
     const files = state.files.filter((file) => file.fileId !== fileId);
-    if (fileId !== state.ui.fileId) {
-      return { files };
+    const views = { ...state.views };
+    delete views[fileId];
+    if (fileId !== state.activeFileId) {
+      return { files, views };
     }
-
     const nextFile = files[Math.max(0, index - 1)];
-    return { files, ...activate(state, nextFile?.fileId ?? "") };
+    return { files, views, activeFileId: nextFile?.fileId ?? "" };
   });

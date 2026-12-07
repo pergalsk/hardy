@@ -12,13 +12,19 @@ import {
 import { deriveListView } from "../helpers/listView";
 import type { ListView } from "../helpers/listView";
 
-/** List view of the current file, built from the list settings in the store. */
-export function useListView(): ListView {
-  const entries = useAppStore(selectRawEntries);
-  const filterFields = useAppStore(useShallow(selectFilterFields));
-  const showPinnedOnly = useAppStore(selectShowPinnedOnly);
-  const pinnedIds = useAppStore(selectPinnedIds);
-  const sorting = useAppStore(useShallow(selectSorting));
+/** List view of a file, built from the list settings in the store. */
+export function useListView(fileId: string): ListView {
+  const entries = useAppStore((state) => selectRawEntries(state, fileId));
+  const filterFields = useAppStore(
+    useShallow((state) => selectFilterFields(state, fileId)),
+  );
+  const showPinnedOnly = useAppStore((state) =>
+    selectShowPinnedOnly(state, fileId),
+  );
+  const pinnedIds = useAppStore((state) => selectPinnedIds(state, fileId));
+  const sorting = useAppStore(
+    useShallow((state) => selectSorting(state, fileId)),
+  );
   const showPages = useAppStore(selectShowPages);
   const { hideEmptyPages } = useAppStore(useShallow(selectSettings));
 

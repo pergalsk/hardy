@@ -5,9 +5,9 @@ import { selectFile } from "../../../core/selectors";
 import { useListView } from "../hooks/useListView";
 import { buildFilteredHar, getFilteredFileName } from "../helpers/exportHar";
 
-export function ExportHarBtn(): React.JSX.Element {
-  const file = useAppStore(selectFile);
-  const { visibleIds } = useListView();
+export function ExportHarBtn({ fileId }: { fileId: string }): React.JSX.Element {
+  const file = useAppStore((state) => selectFile(state, fileId));
+  const { visibleIds } = useListView(fileId);
 
   const handleExport = () => {
     if (!file?.data) return;

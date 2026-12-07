@@ -1,6 +1,7 @@
-import { render, screen, fireEvent, act, within } from "@testing-library/react";
-import type { Har } from "@repo/har-types";
+import { screen, fireEvent, act, within } from "@testing-library/react";
 import { useAppStore } from "./store/store";
+import { updateView } from "./store/views";
+import { makeHarFile, makeStateWithFile, renderInFile, viewOf } from "../src/test-state";
 import { mockHarEntry } from "../src/test-fixtures";
 import { List } from "./features/list/components/List";
 import { Detail } from "./features/detail/components/Detail";
@@ -28,9 +29,8 @@ const entries = [
 
 beforeEach(() => {
   useAppStore.setState({
-    files: [{ fileId: "f1", name: "test.har", size: 0, data: { log: { entries, pages: [] } } as unknown as Har }],
-    ui: { fileId: "f1", rowId: 0, pinnedIds: new Set(), showPinnedOnly: false, tab: "REQ" },
-    filter: { visible: false, active: false, fields: { url: "", method: "", status: "" } },
+    ...makeStateWithFile(),
+    files: [makeHarFile(entries)],
     settings: { groupHidden: false, excludeHidden: false, hideEmptyPages: true },
     uiPersistent: { filterActive: false, sortingActive: false, showPages: false, detailFormatterId: null },
   });
@@ -38,20 +38,20 @@ beforeEach(() => {
 
 describe("Integration — load HAR → list → detail", () => {
   it("renders the correct number of list rows from a HAR fixture", () => {
-    render(<List />);
+    renderInFile(<List />);
     expect(screen.getAllByText(/^#\d+$/).length).toBe(3);
   });
 
   it("clicking a list row updates the selected rowId in the store", () => {
-    render(<List />);
+    renderInFile(<List />);
     // The second item's number label is the easiest stable click target
     const secondItem = screen.getByText("#2").closest("div[class]")!;
     fireEvent.click(secondItem);
-    expect(useAppStore.getState().ui.rowId).toBe(1);
+    expect(viewOf().rowId).toBe(1);
   });
 
   it("detail panel shows URL, method, and status labels for the selected entry", () => {
-    const { container } = render(
+    const { container } = renderInFile(
       <div>
         <List />
         <div data-testid="detail">
@@ -61,7 +61,7 @@ describe("Integration — load HAR → list → detail", () => {
     );
 
     act(() => {
-      useAppStore.setState((s) => ({ ui: { ...s.ui, rowId: 0 } }));
+      updateView("f1", () => ({ rowId: 0 }));
     });
 
     const detail = within(container.querySelector("[data-testid='detail']")!);
@@ -73,7 +73,7 @@ describe("Integration — load HAR → list → detail", () => {
   });
 
   it("switching the selected row updates the detail panel", () => {
-    const { container } = render(
+    const { container } = renderInFile(
       <div>
         <List />
         <div data-testid="detail">
@@ -83,7 +83,7 @@ describe("Integration — load HAR → list → detail", () => {
     );
 
     act(() => {
-      useAppStore.setState((s) => ({ ui: { ...s.ui, rowId: 1 } }));
+      updateView("f1", () => ({ rowId: 1 }));
     });
 
     const detail = within(container.querySelector("[data-testid='detail']")!);

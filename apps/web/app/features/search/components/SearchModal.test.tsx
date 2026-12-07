@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import type { Har } from "@repo/har-types";
-import { useAppStore, initialUiState, initialFilterState } from "../../../store/store";
+import { useAppStore } from "../../../store/store";
+import { updateView } from "../../../store/views";
+import { makeHarFile, setStoreFile, viewOf } from "../../../../src/test-state";
 import { mockHarEntry } from "../../../../src/test-fixtures";
 import { SearchModal } from "./SearchModal";
 
@@ -23,18 +24,8 @@ beforeAll(() => {
 beforeEach(() => {
   vi.useFakeTimers();
   onClose.mockClear();
-  useAppStore.setState({
-    files: [
-      {
-        fileId: "f1",
-        name: "test.har",
-        size: 0,
-        data: { log: { entries, pages: [] } } as unknown as Har,
-      },
-    ],
-    ui: { ...initialUiState, fileId: "f1" },
-    filter: { ...initialFilterState, fields: { url: "", method: "", status: "" } },
-  });
+  setStoreFile();
+  useAppStore.setState({ files: [makeHarFile(entries)] });
 });
 
 afterEach(() => {
@@ -49,24 +40,24 @@ const typeQuery = (value: string) => {
 };
 
 test("shows matches after typing", () => {
-  render(<SearchModal open={true} onClose={onClose} />);
+  render(<SearchModal fileId="f1" open={true} onClose={onClose} />);
   typeQuery("s3cret");
   expect(screen.getByText("Response cookie")).toBeInTheDocument();
   expect(screen.getByText("1 results in 1 entries")).toBeInTheDocument();
 });
 
 test("shows no results message", () => {
-  render(<SearchModal open={true} onClose={onClose} />);
+  render(<SearchModal fileId="f1" open={true} onClose={onClose} />);
   typeQuery("nothing-like-this");
   expect(screen.getByText("No results")).toBeInTheDocument();
 });
 
 test("clicking a match opens the entry, switches tab and closes", () => {
-  render(<SearchModal open={true} onClose={onClose} />);
+  render(<SearchModal fileId="f1" open={true} onClose={onClose} />);
   typeQuery("s3cret");
   fireEvent.click(screen.getByText("Response cookie"));
 
-  const { ui } = useAppStore.getState();
+  const ui = viewOf();
   expect(ui.rowId).toBe(1);
   expect(ui.tab).toBe("COO");
   expect(ui.searchTarget).toMatchObject({ section: "resCookie", label: "sid", query: "s3cret" });
@@ -74,51 +65,43 @@ test("clicking a match opens the entry, switches tab and closes", () => {
 });
 
 test("asks to clear the filter when the entry is hidden", () => {
-  useAppStore.setState((state) => ({
-    filter: { ...state.filter, fields: { url: "example", method: "", status: "" } },
-  }));
-  render(<SearchModal open={true} onClose={onClose} />);
+  updateView("f1", () => ({ filterFields: { url: "example", method: "", status: "" } }));
+  render(<SearchModal fileId="f1" open={true} onClose={onClose} />);
   typeQuery("s3cret");
   fireEvent.click(screen.getByText("Response cookie"));
 
   expect(screen.getByText(/hidden by the filter/)).toBeInTheDocument();
-  expect(useAppStore.getState().ui.rowId).toBe(0);
+  expect(viewOf().rowId).toBe(0);
   expect(onClose).not.toHaveBeenCalled();
 });
 
 test("cancel keeps everything as it is", () => {
-  useAppStore.setState((state) => ({
-    filter: { ...state.filter, fields: { url: "example", method: "", status: "" } },
-  }));
-  render(<SearchModal open={true} onClose={onClose} />);
+  updateView("f1", () => ({ filterFields: { url: "example", method: "", status: "" } }));
+  render(<SearchModal fileId="f1" open={true} onClose={onClose} />);
   typeQuery("s3cret");
   fireEvent.click(screen.getByText("Response cookie"));
   fireEvent.click(screen.getByText("Cancel"));
 
   expect(screen.queryByText(/hidden by the filter/)).not.toBeInTheDocument();
-  expect(useAppStore.getState().filter.fields.url).toBe("example");
-  expect(useAppStore.getState().ui.rowId).toBe(0);
+  expect(viewOf().filterFields.url).toBe("example");
+  expect(viewOf().rowId).toBe(0);
 });
 
 test("clear filter opens the entry", () => {
-  useAppStore.setState((state) => ({
-    filter: { ...state.filter, fields: { url: "example", method: "", status: "" } },
-  }));
-  render(<SearchModal open={true} onClose={onClose} />);
+  updateView("f1", () => ({ filterFields: { url: "example", method: "", status: "" } }));
+  render(<SearchModal fileId="f1" open={true} onClose={onClose} />);
   typeQuery("s3cret");
   fireEvent.click(screen.getByText("Response cookie"));
   fireEvent.click(screen.getByText("Clear filter"));
 
-  expect(useAppStore.getState().filter.fields.url).toBe("");
-  expect(useAppStore.getState().ui.rowId).toBe(1);
+  expect(viewOf().filterFields.url).toBe("");
+  expect(viewOf().rowId).toBe(1);
   expect(onClose).toHaveBeenCalled();
 });
 
 test("treats an entry hidden by pinned only as hidden and clear shows it", () => {
-  useAppStore.setState((state) => ({
-    ui: { ...state.ui, pinnedIds: new Set([0]), showPinnedOnly: true },
-  }));
-  render(<SearchModal open={true} onClose={onClose} />);
+  updateView("f1", () => ({ pinnedIds: new Set([0]), showPinnedOnly: true }));
+  render(<SearchModal fileId="f1" open={true} onClose={onClose} />);
   typeQuery("s3cret");
   fireEvent.click(screen.getByText("Response cookie"));
 
@@ -127,8 +110,8 @@ test("treats an entry hidden by pinned only as hidden and clear shows it", () =>
 
   fireEvent.click(screen.getByText("Clear filter"));
 
-  expect(useAppStore.getState().ui.showPinnedOnly).toBe(false);
-  expect(useAppStore.getState().ui.pinnedIds.has(0)).toBe(true);
-  expect(useAppStore.getState().ui.rowId).toBe(1);
+  expect(viewOf().showPinnedOnly).toBe(false);
+  expect(viewOf().pinnedIds.has(0)).toBe(true);
+  expect(viewOf().rowId).toBe(1);
   expect(onClose).toHaveBeenCalled();
 });

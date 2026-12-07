@@ -4,26 +4,16 @@ import { useDarkMode } from "../../../core/hooks/useDarkMode";
 import { FileOpener } from "./FileOpener";
 import { FileOpenLightSvg } from "./FileOpenLightSvg";
 import { FileOpenDarkSvg } from "./FileOpenDarkSvg";
-import { useDragging } from "../../list/hooks/useDragging";
-import { WrongFile } from "./WrongFile";
-import { openFile } from "../helpers/openFile";
-
-function processDraggedFile(e: DragEvent) {
-  const file = e.dataTransfer?.files[0];
-  if (!file) {
-    return;
-  }
-  openFile(file, <WrongFile name={file.name} />);
-}
+import { useIsDragging } from "./FileDropZone";
 
 export const FileDropper = () => {
   const isDark = useDarkMode();
-  const [ref, isDragging] = useDragging<HTMLDivElement>(processDraggedFile);
+  // dropped files are opened by FileDropZone (the whole page)
+  const isDragging = useIsDragging();
 
   return (
     <div
       className={`${isDragging ? "border-accent-600 text-accent-600" : "border-mirage-200 dark:border-bunker-100 dark:text-mirage-400 text-mirage-500"} flex h-full w-full select-none flex-row items-center justify-center gap-3 rounded-2xl border-4 border-dashed font-bold portrait:flex-col`}
-      ref={ref}
     >
       <div className="flex h-1/2 max-h-[800px] w-2/3 max-w-[800px] md:h-2/3 md:w-2/5">
         {isDark ? <FileOpenDarkSvg /> : <FileOpenLightSvg />}

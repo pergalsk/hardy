@@ -1,5 +1,6 @@
 import React from "react";
-import { TabCode, useAppStore } from "../../../store/store";
+import type { TabCode } from "../../../store/store";
+import { useFileId, useFileSelector } from "../../file/FileIdContext";
 import { selectTab } from "../selectors";
 import { setTab } from "../actions";
 
@@ -43,7 +44,8 @@ const tabsDef: Tab[] = [
 ];
 
 export function DetailButtons(): React.JSX.Element {
-  const tabCode = useAppStore(selectTab);
+  const fileId = useFileId();
+  const tabCode = useFileSelector(selectTab);
 
   return (
     <div className="flex gap-2">
@@ -57,7 +59,7 @@ export function DetailButtons(): React.JSX.Element {
           <button
             key={tab.name}
             className={`${activeClasses} text-mirage-200 flex select-none justify-center rounded-md px-3 py-1.5 pl-2 align-middle font-bold uppercase transition-colors duration-200`}
-            onClick={() => setTab(tab.code)}
+            onClick={() => setTab(fileId, tab.code)}
           >
             <span className={`iconify ${tab.icon} my-auto mr-2 text-xl`}></span>
             {tab.name}

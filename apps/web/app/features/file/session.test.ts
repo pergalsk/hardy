@@ -1,159 +1,169 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  useAppStore,
-  initialFilterState,
-  initialUiState,
-  type File,
-} from "../../store/store";
-import { closeFile, openFile, switchFile } from "./session";
+import { useAppStore } from "../../store/store";
+import { updateView } from "../../store/views";
+import { makeState } from "../../../src/test-state";
+import { closeFile, findSameFile, openFile, switchFile } from "./session";
 
-const makeFile = (fileId: string): File => ({
+const newFile = (fileId: string, name = `${fileId}.har`) => ({
   fileId,
-  name: `${fileId}.har`,
+  name,
   size: 0,
+  lastModified: 0,
   data: null,
 });
 
-// Row selection, pins and filter as left by working with a file.
-const dirtyState = () =>
-  useAppStore.setState((state) => ({
-    ui: {
-      ...state.ui,
-      rowId: 5,
-      pinnedIds: new Set([1, 2]),
-      showPinnedOnly: true,
-      searchTarget: { section: "url", label: "URL", query: "x", key: 1 },
-    },
-    filter: {
-      ...state.filter,
-      active: true,
-      fields: { url: "api", method: "GET", status: "200" },
-    },
+// Row selection, pins, filter, sorting and tab as left by working with a file.
+const dirtyView = (fileId: string) =>
+  updateView(fileId, () => ({
+    rowId: 5,
+    pinnedIds: new Set([1, 2]),
+    showPinnedOnly: true,
+    tab: "RES",
+    searchTarget: { section: "url", label: "URL", query: "x", key: 1 },
+    filterFields: { url: "api", method: "GET", status: "200" },
+    sorting: { sortBy: "url", sortDir: "desc", sortInsidePages: true },
   }));
 
-// The state a file session resets.
-const sessionState = () => {
-  const { ui, filter } = useAppStore.getState();
-  return {
-    rowId: ui.rowId,
-    pinnedIds: [...ui.pinnedIds],
-    showPinnedOnly: ui.showPinnedOnly,
-    searchTarget: ui.searchTarget ?? null,
-    filterFields: filter.fields,
-  };
+const viewState = (fileId: string) => {
+  const view = useAppStore.getState().views[fileId]!;
+  return { ...view, pinnedIds: [...view.pinnedIds] };
 };
 
 const CLEAN = {
   rowId: 0,
   pinnedIds: [],
   showPinnedOnly: false,
+  tab: "REQ",
   searchTarget: null,
   filterFields: { url: "", method: "", status: "" },
+  sorting: { sortBy: undefined, sortDir: "asc", sortInsidePages: false },
 };
 
 const DIRTY = {
   rowId: 5,
   pinnedIds: [1, 2],
   showPinnedOnly: true,
+  tab: "RES",
   searchTarget: { section: "url", label: "URL", query: "x", key: 1 },
   filterFields: { url: "api", method: "GET", status: "200" },
+  sorting: { sortBy: "url", sortDir: "desc", sortInsidePages: true },
 };
 
 const fileIds = () => useAppStore.getState().files.map((f) => f.fileId);
-const activeId = () => useAppStore.getState().ui.fileId;
+const labels = () => useAppStore.getState().files.map((f) => f.label);
+const activeId = () => useAppStore.getState().activeFileId;
 
 beforeEach(() => {
-  useAppStore.setState({
-    files: [],
-    ui: { ...initialUiState, pinnedIds: new Set() },
-    filter: { ...initialFilterState },
-  });
+  useAppStore.setState(makeState());
 });
 
 describe("openFile", () => {
   it("adds the file and makes it active", () => {
-    openFile(makeFile("a"));
-    openFile(makeFile("b"));
-
+    openFile(newFile("a"));
+    openFile(newFile("b"));
     expect(fileIds()).toEqual(["a", "b"]);
     expect(activeId()).toBe("b");
   });
 
-  it("resets row selection, pins and filter", () => {
-    openFile(makeFile("a"));
-    dirtyState();
-
-    openFile(makeFile("b"));
-
-    expect(sessionState()).toEqual(CLEAN);
+  it("starts the new file with a default view", () => {
+    openFile(newFile("a"));
+    expect(viewState("a")).toEqual(CLEAN);
   });
 
-  it("keeps the filter panel setting", () => {
-    openFile(makeFile("a"));
-    dirtyState();
+  it("keeps the view state of the other files", () => {
+    openFile(newFile("a"));
+    dirtyView("a");
+    openFile(newFile("b"));
+    expect(viewState("a")).toEqual(DIRTY);
+    expect(viewState("b")).toEqual(CLEAN);
+  });
 
-    openFile(makeFile("b"));
+  it("does not copy the view of the active file into the new one", () => {
+    openFile(newFile("a"));
+    dirtyView("a");
+    openFile(newFile("b"));
+    expect(viewState("b")).toEqual(CLEAN);
+  });
 
-    expect(useAppStore.getState().filter.active).toBe(true);
+  it("labels files with the same name like downloads", () => {
+    openFile(newFile("a", "log.har"));
+    openFile(newFile("b", "log.har"));
+    openFile(newFile("c", "log.har"));
+    expect(labels()).toEqual(["log.har", "log (1).har", "log (2).har"]);
+  });
+
+  it("reuses a freed label", () => {
+    openFile(newFile("a", "log.har"));
+    openFile(newFile("b", "log.har"));
+    closeFile("b");
+    openFile(newFile("c", "log.har"));
+    expect(labels()).toEqual(["log.har", "log (1).har"]);
+  });
+});
+
+describe("findSameFile", () => {
+  it("matches on name, size and last modified", () => {
+    openFile({ ...newFile("a", "x.har"), size: 10, lastModified: 5 });
+    const { files } = useAppStore.getState();
+
+    const same = { name: "x.har", size: 10, lastModified: 5 };
+    expect(findSameFile(files, same)?.fileId).toBe("a");
+    expect(findSameFile(files, { ...same, name: "y.har" })).toBeUndefined();
+    expect(findSameFile(files, { ...same, size: 11 })).toBeUndefined();
+    expect(findSameFile(files, { ...same, lastModified: 6 })).toBeUndefined();
   });
 });
 
 describe("switchFile", () => {
   beforeEach(() => {
-    openFile(makeFile("a"));
-    openFile(makeFile("b"));
+    openFile(newFile("a"));
+    openFile(newFile("b"));
+    dirtyView("a");
+    dirtyView("b");
   });
 
-  it("makes the file active and resets row selection, pins and filter", () => {
-    dirtyState();
-
+  it("makes the file active and keeps the view state of every file", () => {
     switchFile("a");
-
     expect(activeId()).toBe("a");
     expect(fileIds()).toEqual(["a", "b"]);
-    expect(sessionState()).toEqual(CLEAN);
+    expect(viewState("a")).toEqual(DIRTY);
+    expect(viewState("b")).toEqual(DIRTY);
   });
 
   it("does nothing when the file is already active", () => {
-    dirtyState();
-
     switchFile("b");
-
     expect(activeId()).toBe("b");
-    expect(sessionState()).toEqual(DIRTY);
+  });
+
+  it("ignores an unknown file id", () => {
+    switchFile("x");
+    expect(activeId()).toBe("b");
   });
 });
 
 describe("closeFile", () => {
   beforeEach(() => {
-    openFile(makeFile("a"));
-    openFile(makeFile("b"));
-    openFile(makeFile("c"));
+    openFile(newFile("a"));
+    openFile(newFile("b"));
+    openFile(newFile("c"));
   });
 
   it("selects the previous file when the active file is closed", () => {
     switchFile("b");
-    dirtyState();
-
     closeFile("b");
-
     expect(fileIds()).toEqual(["a", "c"]);
     expect(activeId()).toBe("a");
-    expect(sessionState()).toEqual(CLEAN);
   });
 
   it("selects the previous file when the last active file is closed", () => {
     closeFile("c");
-
     expect(fileIds()).toEqual(["a", "b"]);
     expect(activeId()).toBe("b");
   });
 
   it("selects the next file when the first active file is closed", () => {
     switchFile("a");
-
     closeFile("a");
-
     expect(fileIds()).toEqual(["b", "c"]);
     expect(activeId()).toBe("b");
   });
@@ -161,32 +171,31 @@ describe("closeFile", () => {
   it("shows the start screen when the only file is closed", () => {
     closeFile("a");
     closeFile("b");
-    dirtyState();
-
     closeFile("c");
-
     expect(fileIds()).toEqual([]);
     expect(activeId()).toBe("");
-    expect(sessionState()).toEqual(CLEAN);
+    expect(useAppStore.getState().views).toEqual({});
+  });
+
+  it("drops the view state of the closed file only", () => {
+    dirtyView("a");
+    dirtyView("c");
+    closeFile("a");
+    expect(Object.keys(useAppStore.getState().views)).toEqual(["b", "c"]);
+    expect(viewState("c")).toEqual(DIRTY);
   });
 
   it("keeps the active file and its state when another file is closed", () => {
-    dirtyState();
-
+    dirtyView("c");
     closeFile("a");
-
     expect(fileIds()).toEqual(["b", "c"]);
     expect(activeId()).toBe("c");
-    expect(sessionState()).toEqual(DIRTY);
+    expect(viewState("c")).toEqual(DIRTY);
   });
 
   it("ignores an unknown file id", () => {
-    dirtyState();
-
     closeFile("x");
-
     expect(fileIds()).toEqual(["a", "b", "c"]);
     expect(activeId()).toBe("c");
-    expect(sessionState()).toEqual(DIRTY);
   });
 });

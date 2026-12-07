@@ -7,7 +7,7 @@ const isSearchShortcut = (e: KeyboardEvent) =>
   (e.ctrlKey || e.metaKey) &&
   (e.key.toLowerCase() === "k" || (e.shiftKey && e.key.toLowerCase() === "f"));
 
-export function Search() {
+export function Search({ fileId }: { fileId: string }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export function Search() {
         icon="iconify material-symbols--search-rounded"
       />
 
-      {open && <SearchModal open={open} onClose={() => setOpen(false)} />}
+      {open && <SearchModal fileId={fileId} open={open} onClose={() => setOpen(false)} />}
     </>
   );
 }

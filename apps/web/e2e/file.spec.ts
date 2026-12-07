@@ -57,8 +57,8 @@ test.describe("file handling", () => {
     const closeTab = (page: Page, name: string) =>
       fileTab(page, name).locator(".material-symbols--close-rounded").click();
 
-    // There is no "open" action once a file with entries is shown yet (#123).
-    // An empty HAR keeps the start screen, so a second file can be opened.
+    // An empty HAR keeps the start screen, so its "Open HAR file" button
+    // can open the second file.
     test.beforeEach(async ({ page }) => {
       await page.goto("/");
       await selectFile(page, fixturePath("empty.har"));

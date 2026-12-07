@@ -17,14 +17,19 @@ const RESULT_LIMIT = 200;
 const DEBOUNCE_MS = 150;
 
 export function SearchModal({
+  fileId,
   open,
   onClose,
 }: {
+  // search looks only in this file
+  fileId: string;
   open: boolean;
   onClose: () => void;
 }) {
-  const rawEntries = useAppStore(useShallow(selectRawEntries));
-  const { isEntryVisible } = useListView();
+  const rawEntries = useAppStore(
+    useShallow((state) => selectRawEntries(state, fileId)),
+  );
+  const { isEntryVisible } = useListView(fileId);
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [hiddenMatch, setHiddenMatch] = useState<SearchMatch | null>(null);
@@ -52,7 +57,7 @@ export function SearchModal({
   }, [matches]);
 
   const openMatch = (match: SearchMatch) => {
-    openSearchMatch(match, query);
+    openSearchMatch(fileId, match, query);
     setHiddenMatch(null);
     onClose();
   };
@@ -67,8 +72,8 @@ export function SearchModal({
   };
 
   const handleClearFilter = () => {
-    clearFilter();
-    setShowPinnedOnly(false);
+    clearFilter(fileId);
+    setShowPinnedOnly(fileId, false);
     if (hiddenMatch) openMatch(hiddenMatch);
   };
 

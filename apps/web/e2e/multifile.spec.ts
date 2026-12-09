@@ -415,7 +415,7 @@ test("a gap as big as the one after the logo stays between the tabs and the tool
   expect(after).toBeGreaterThanOrEqual(before - 12); // logo text box has a bit of padding
 });
 
-test("the overflow menu stays inside the window when all files are in it", async ({
+test("on a narrow window the active file stays a tab and the menu stays inside the window", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1500, height: 700 });
@@ -424,10 +424,21 @@ test("the overflow menu stays inside the window when all files are in it", async
     page,
     Array.from({ length: 5 }, (_, i) => `long-file-name-number-${i}.har`),
   );
-  // narrow: no room for a tab, every file is in the menu
+  // narrow: only the active file is a tab, all others are in the menu
   await page.setViewportSize({ width: 900, height: 700 });
-  await page.getByRole("button", { name: /[0-9]+ more files/ }).click();
+  const tabs = page.getByRole("tab");
+  await expect(tabs).toHaveCount(1);
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.first()).toBeInViewport();
+
+  await page.getByRole("button", { name: "5 more files" }).click();
   const menu = (await page.getByRole("menu").boundingBox())!;
   expect(menu.x).toBeGreaterThanOrEqual(0);
   expect(menu.x + menu.width).toBeLessThanOrEqual(900);
+
+  // the menu lists all files and marks the active one
+  await expect(page.getByRole("menuitem")).toHaveCount(6);
+  await expect(
+    page.getByRole("menuitem", { name: /long-file-name-number-4/ }),
+  ).toHaveAttribute("aria-current", "true");
 });

@@ -4,8 +4,23 @@ import { Tooltip } from "@repo/ui/tooltip";
 import type { File } from "../../../store/store";
 import { closeFile, switchFile } from "../session";
 
-/** Menu with the files that do not fit into the tab bar. */
-export function FileTabsMenu({ files }: { files: File[] }): React.JSX.Element {
+interface FileTabsMenuProps {
+  files: File[];
+  activeFileId: string;
+  // files that do not fit into the tab bar
+  hiddenCount: number;
+}
+
+// the active file is marked with the accent color
+const ITEM_ACTIVE = "bg-accent-700 text-white";
+const ITEM_INACTIVE = "hover:bg-slate-300 dark:hover:bg-slate-600";
+
+/** Menu with all open files, shown when some do not fit into the tab bar. */
+export function FileTabsMenu({
+  files,
+  activeFileId,
+  hiddenCount,
+}: FileTabsMenuProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -32,20 +47,20 @@ export function FileTabsMenu({ files }: { files: File[] }): React.JSX.Element {
   }, [open]);
 
   // nothing left to show: the menu closes together with its last file
-  const isOpen = open && files.length > 0;
+  const isOpen = open && hiddenCount > 0;
 
   return (
     <div ref={ref} className="relative shrink-0">
-      <Tooltip content={`${files.length} more files`}>
+      <Tooltip content={`${hiddenCount} more files`}>
         <button
           type="button"
-          aria-label={`${files.length} more files`}
+          aria-label={`${hiddenCount} more files`}
           aria-haspopup="menu"
           aria-expanded={isOpen}
           onClick={() => setOpen(!isOpen)}
           className="flex h-8 w-14 items-center justify-center gap-0.5 rounded-md bg-white/5 text-sm font-bold text-slate-400 transition-colors duration-200 hover:bg-white/10 hover:text-slate-200"
         >
-          <span>{files.length}</span>
+          <span>{hiddenCount}</span>
           <span className="iconify material-symbols--keyboard-arrow-down-rounded text-xl"></span>
         </button>
       </Tooltip>
@@ -60,7 +75,8 @@ export function FileTabsMenu({ files }: { files: File[] }): React.JSX.Element {
               role="menuitem"
               tabIndex={0}
               title={file.name}
-              className="flex cursor-pointer items-center gap-1 rounded py-1 pl-2 pr-1 hover:bg-slate-300 dark:hover:bg-slate-600"
+              aria-current={file.fileId === activeFileId ? "true" : undefined}
+              className={`${file.fileId === activeFileId ? ITEM_ACTIVE : ITEM_INACTIVE} flex cursor-pointer items-center gap-1 rounded py-1 pl-2 pr-1`}
               onClick={() => {
                 switchFile(file.fileId);
                 setOpen(false);

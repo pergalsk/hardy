@@ -4,7 +4,11 @@ import { Tooltip } from "@repo/ui/tooltip";
 import { useAppStore } from "../../../store/store";
 import { selectActiveFileId, selectFiles } from "../selectors";
 import { useElementWidth } from "../hooks/useElementWidth";
-import { splitTabs, tabCapacity } from "../helpers/tabLayout";
+import {
+  splitTabs,
+  tabCapacity,
+  TAB_BAR_MIN_WIDTH,
+} from "../helpers/tabLayout";
 import { FileTab } from "./FileTab";
 import { FileTabsMenu } from "./FileTabsMenu";
 import { FileOpener } from "./FileOpener";
@@ -42,7 +46,9 @@ export function FileTabs(): React.JSX.Element {
     <div
       ref={ref}
       // mx-8: same gap after the logo and before the toolbar
-      className="mx-8 flex h-full min-w-[6.5rem] flex-1 items-center gap-2"
+      // min width: the active tab, the menu button and "+" always fit
+      style={{ minWidth: TAB_BAR_MIN_WIDTH }}
+      className="mx-8 flex h-full flex-1 items-center gap-2"
     >
       {tabs.map((file) => (
         <FileTab
@@ -51,7 +57,13 @@ export function FileTabs(): React.JSX.Element {
           isActive={file.fileId === activeFileId}
         />
       ))}
-      {hidden.length > 0 && <FileTabsMenu files={hidden} />}
+      {hidden.length > 0 && (
+        <FileTabsMenu
+          files={files}
+          activeFileId={activeFileId}
+          hiddenCount={hidden.length}
+        />
+      )}
       {files.length > 0 && (
         <FileOpener>
           <AddTab />

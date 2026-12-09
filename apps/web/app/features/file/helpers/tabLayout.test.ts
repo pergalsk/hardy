@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { makeFile } from "../../../../src/test-state";
-import { splitTabs, tabCapacity, TAB_GAP, TAB_MIN_WIDTH } from "./tabLayout";
+import {
+  splitTabs,
+  tabCapacity,
+  TAB_BAR_MIN_WIDTH,
+  TAB_GAP,
+  TAB_MIN_WIDTH,
+} from "./tabLayout";
 
 const files = ["a", "b", "c", "d", "e"].map((id) => makeFile({ fileId: id }));
 const ids = (list: { fileId: string }[]) => list.map((f) => f.fileId);
@@ -55,10 +61,20 @@ describe("splitTabs", () => {
     expect(ids(result.tabs)).toEqual(["a", "d"]);
   });
 
-  it("puts every file into the menu when no tab fits", () => {
+  it("still shows the active file as a tab when no tab fits", () => {
     const result = splitTabs(files, "c", 0);
+    expect(ids(result.tabs)).toEqual(["c"]);
+    expect(ids(result.hidden)).toEqual(["a", "b", "d", "e"]);
+  });
+
+  it("puts every file into the menu when no tab fits and no file is active", () => {
+    const result = splitTabs(files, "", 0);
     expect(result.tabs).toEqual([]);
     expect(ids(result.hidden)).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("room for the active tab, menu and + adds up", () => {
+    expect(TAB_BAR_MIN_WIDTH).toBe(TAB_MIN_WIDTH + 56 + 32 + 2 * TAB_GAP);
   });
 
   it("shows only the active file when there is room for one tab", () => {

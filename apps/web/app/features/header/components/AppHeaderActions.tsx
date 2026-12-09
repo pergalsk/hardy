@@ -1,146 +1,57 @@
-import React from "react";
+import React, { useState } from "react";
 import { useAppStore } from "../../../store/store";
-import {
-  selectDetailFormatterId,
-  selectFilterActive,
-  selectShowPages,
-  selectSortingActive,
-} from "../../settings/selectors";
 import { selectActiveFileId, selectFiles } from "../../file/selectors";
-import { selectPinnedIds, selectShowPinnedOnly } from "../../list/selectors";
-import {
-  clearAllSortings,
-  setShowPinnedOnly,
-  clearAllPinned,
-} from "../../list/actions";
-import { clearAllFilters } from "../../list/actions";
-import {
-  setFilterActive,
-  setShowPages,
-  setSortingActive,
-} from "../../settings/actions";
-import { setDetailFormatter } from "../../detail/actions";
 import { ActionBar } from "@repo/ui/action-bar";
-import { ActionText } from "@repo/ui/action-text";
 import { ActionSeparator } from "@repo/ui/action-separator";
-import { ActionIcon } from "@repo/ui/action-icon";
-import { ExportHarBtn } from "../../list/components/ExportHarBtn";
-import { Settings } from "../../settings/components/Settings";
+import { SettingsButton } from "../../settings/components/Settings";
+import SettingsModal from "../../settings/components/SettingsModal";
 import { Search } from "../../search/components/Search";
-import { detailFormatters } from "@repo/formatter-core/registry";
+import { ToolbarActions } from "./ToolbarActions";
+import { ToolbarLabel } from "./ToolbarLabel";
+import { ToolbarMenu } from "./ToolbarMenu";
 
+// Narrow windows collapse the toolbar in 2 steps:
+// 1. group labels are hidden (ToolbarLabel)
+// 2. all actions except Search move into the kebab menu (⋮)
+// Without a file there is no menu: Settings stays in the bar.
 export function AppHeaderActions(): React.JSX.Element {
-  const formatters = detailFormatters.getFormatters("detail") || {};
   const files = useAppStore(selectFiles);
   const fileId = useAppStore(selectActiveFileId);
-  const filterActive = useAppStore(selectFilterActive);
-  const sortingActive = useAppStore(selectSortingActive);
-  const showPages = useAppStore(selectShowPages);
-  const showPinnedOnly = useAppStore((state) =>
-    selectShowPinnedOnly(state, fileId),
-  );
-  const pinnedIds = useAppStore((state) => selectPinnedIds(state, fileId));
-  const detailFormatterId = useAppStore(selectDetailFormatterId);
-
-  const isPinnedEmpty = pinnedIds.size === 0;
-
-  const handleFilterActive = () => {
-    setFilterActive(!filterActive);
-    clearAllFilters();
-  };
-
-  const handleSortingActive = () => {
-    setSortingActive(!sortingActive);
-    clearAllSortings();
-  };
-
-  const handleShowPages = () => {
-    setShowPages(!showPages);
-  };
-
-  const handleShowPinnedOnly = () => {
-    setShowPinnedOnly(fileId, !showPinnedOnly);
-  };
-
-  const handleClearPinned = () => {
-    clearAllPinned(fileId);
-  };
+  // the modal lives here, so it stays open when the kebab menu closes
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const hasFiles = files.length > 0;
+  const openSettings = () => setSettingsOpen(true);
 
   return (
     <ActionBar>
-      {files.length > 0 && (
+      {hasFiles && (
         <>
-          <ActionText>Search</ActionText>
+          <ToolbarLabel>Search</ToolbarLabel>
 
           <Search fileId={fileId} />
 
           <ActionSeparator type="line" />
 
-          <ActionText>List</ActionText>
+          <div className="hidden min-[820px]:contents">
+            <ToolbarActions fileId={fileId} variant="bar" />
+          </div>
 
-          <ActionIcon
-            onClick={handleFilterActive}
-            active={filterActive}
-            label="Filter list"
-            icon="iconify material-symbols--filter-alt-outline"
-          />
-
-          <ActionIcon
-            onClick={handleSortingActive}
-            active={sortingActive}
-            label="Sort list"
-            icon="iconify material-symbols--sort-rounded"
-          />
-
-          <ActionIcon
-            onClick={handleShowPages}
-            active={showPages}
-            label="Group by pages"
-            icon="iconify material-symbols--note-stack-outline"
-          />
-
-          <ActionIcon
-            onClick={handleShowPinnedOnly}
-            active={showPinnedOnly}
-            disabled={isPinnedEmpty}
-            label="Show pinned only"
-            icon={
-              isPinnedEmpty
-                ? `iconify material-symbols--bookmarks-outline`
-                : `iconify material-symbols--bookmarks-rounded`
-            }
-          />
-
-          <ActionIcon
-            onClick={handleClearPinned}
-            disabled={isPinnedEmpty}
-            label="Unpin all"
-            icon="iconify material-symbols--bookmark-remove-outline-rounded"
-          />
-
-          <ExportHarBtn fileId={fileId} />
-
-          <ActionSeparator type="line" />
-
-          <ActionText>Detail</ActionText>
-
-          {Object.entries(formatters).map(([key, formatter]) => (
-            <ActionIcon
-              key={key}
-              active={key === detailFormatterId}
-              label={formatter.tooltip}
-              icon={`iconify ${formatter.icon}`}
-              onClick={() => setDetailFormatter(key)}
-            />
-          ))}
-
-          <ActionSeparator type="line" />
+          <div className="contents min-[820px]:hidden">
+            <ToolbarMenu fileId={fileId} onOpenSettings={openSettings} />
+          </div>
         </>
       )}
 
-      <ActionText>Options</ActionText>
+      <div className={hasFiles ? "hidden min-[820px]:contents" : "contents"}>
+        <ToolbarLabel>Options</ToolbarLabel>
 
-      <Settings />
+        <SettingsButton onClick={openSettings} />
+      </div>
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+      />
     </ActionBar>
   );
 }

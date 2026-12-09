@@ -5,7 +5,13 @@ import { selectFile } from "../../../core/selectors";
 import { useListView } from "../hooks/useListView";
 import { buildFilteredHar, getFilteredFileName } from "../helpers/exportHar";
 
-export function ExportHarBtn({ fileId }: { fileId: string }): React.JSX.Element {
+export function ExportHarBtn({
+  fileId,
+  withLabel,
+}: {
+  fileId: string;
+  withLabel?: boolean;
+}): React.JSX.Element {
   const file = useAppStore((state) => selectFile(state, fileId));
   const { visibleIds } = useListView(fileId);
 
@@ -31,6 +37,7 @@ export function ExportHarBtn({ fileId }: { fileId: string }): React.JSX.Element 
       onClick={handleExport}
       disabled={disabled}
       label="Export HAR"
+      withLabel={withLabel}
       icon="iconify material-symbols--download-rounded"
     />
   );

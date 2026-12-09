@@ -8,6 +8,7 @@ export function ActionIcon({
   icon,
   label,
   shortcut,
+  withLabel = false,
 }: {
   onClick?: () => void;
   active?: boolean;
@@ -15,6 +16,8 @@ export function ActionIcon({
   icon?: string;
   label: string;
   shortcut?: string;
+  // menu row: icon and visible label, no tooltip
+  withLabel?: boolean;
 }) {
   const base = "my-auto text-xl";
 
@@ -34,6 +37,29 @@ export function ActionIcon({
   const handleClick = () => {
     if (!disabled) onClick?.();
   };
+
+  if (withLabel) {
+    // the icon takes the state colors; the row gets its own text color and hover
+    const textClasses = active
+      ? "text-accent-300 dark:text-accent-500"
+      : "text-slate-300";
+    const rowClasses = disabled
+      ? "opacity-50 cursor-default"
+      : "hover:bg-white/10";
+    return (
+      <button
+        type="button"
+        aria-label={label}
+        aria-disabled={disabled || undefined}
+        aria-pressed={active}
+        onClick={handleClick}
+        className={`${rowClasses} ${textClasses} flex w-full items-center gap-3 rounded px-2 py-1.5 text-left text-sm`}
+      >
+        <span className={`${colorClasses} shrink-0 text-xl ${icon ?? ""}`} />
+        <span className="truncate">{label}</span>
+      </button>
+    );
+  }
 
   return (
     <Tooltip content={label} shortcut={shortcut}>

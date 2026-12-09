@@ -63,6 +63,26 @@ describe("ActionIcon", () => {
     expect(tooltip).toHaveTextContent("Ctrl+K");
   });
 
+  it("withLabel shows the icon and the label as a menu row", () => {
+    renderIcon(
+      <ActionIcon label="Filter list" icon="mdi:filter" active withLabel />,
+    );
+    const button = screen.getByRole("button", { name: "Filter list" });
+    expect(button).toHaveTextContent("Filter list");
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(button.querySelector(".mdi\\:filter")).not.toBeNull();
+  });
+
+  it("withLabel keeps the disabled state and does not call onClick", () => {
+    const onClick = vi.fn();
+    renderIcon(<ActionIcon label="x" withLabel disabled onClick={onClick} />);
+    const button = screen.getByRole("button");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toHaveClass("opacity-50");
+  });
+
   it("shows the tooltip on a disabled icon", async () => {
     renderIcon(<ActionIcon label="Export HAR" disabled />);
     fireEvent.focus(screen.getByRole("button"));

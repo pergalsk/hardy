@@ -1,20 +1,21 @@
 "use client";
-import React, { useState } from "react";
-import SettingsModal from "./SettingsModal";
 import { ActionIcon } from "@repo/ui/action-icon";
 
-export function Settings() {
-  const [open, setOpen] = useState(false);
-
+// opens the settings modal; the toolbar owns the modal, so the button
+// can sit in the bar or in the kebab menu
+export function SettingsButton({
+  onClick,
+  withLabel,
+}: {
+  onClick: () => void;
+  withLabel?: boolean;
+}) {
   return (
-    <>
-      <ActionIcon
-        onClick={() => setOpen(true)}
-        label="Settings"
-        icon="iconify material-symbols--settings-outline-rounded"
-      />
-
-      <SettingsModal open={open} onClose={() => setOpen(false)} />
-    </>
+    <ActionIcon
+      onClick={onClick}
+      label="Settings"
+      icon="iconify material-symbols--settings-outline-rounded"
+      withLabel={withLabel}
+    />
   );
 }

@@ -118,7 +118,7 @@ test.describe("file handling", () => {
 
     await expect(page.getByText("Drop HAR file here")).toBeVisible();
     await expect(page.locator("nav")).not.toContainText("basic.har");
-    await expect(page.locator(footer)).toHaveText("Open HAR file");
+    await expect(page.locator(footer)).toContainText("Open HAR file");
   });
 
   test("wrong file type shows error toast and app stays usable", async ({

@@ -1,9 +1,11 @@
 const { PHASE_DEVELOPMENT_SERVER } = require("next/constants");
+const { appVersion } = require("./app.version");
 
 /** @type {(phase: string) => import('next').NextConfig} */
 module.exports = (phase) => ({
   agentRules: false,
   output: "export",
+  env: { APP_VERSION: appVersion() },
   transpilePackages: [
     "@repo/ui",
     "@repo/formatter-core",

@@ -9,6 +9,7 @@ import { formatNumber } from "../../../core/helpers/formatNumber";
 import { formatFileSize } from "../../../core/helpers/formatFileSize";
 import { formatThousands } from "../../../core/helpers/formatThousands";
 import { FooterItem } from "./FooterItem";
+import { APP_VERSION } from "../../../core/appVersion";
 
 export function FooterEmpty() {
   return (
@@ -17,6 +18,9 @@ export function FooterEmpty() {
       className="dark:bg-bunker-600 dark:text-mirage-400 flex flex-row gap-8 bg-slate-300 px-2 py-1 text-sm text-slate-600 drop-shadow-lg"
     >
       Open HAR file
+      <span className="ml-auto" data-testid="app-version">
+        {APP_VERSION}
+      </span>
     </div>
   );
 }

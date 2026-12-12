@@ -406,7 +406,7 @@ test("a gap as big as the one after the logo stays between the tabs and the tool
     Array.from({ length: 12 }, (_, i) => `long-file-name-number-${i}.har`),
   );
   const box = async (l: Locator) => (await l.boundingBox())!;
-  const logo = await box(page.getByText("HARDY", { exact: true }));
+  const logo = await box(page.getByText("HARDY", { exact: true }).locator("visible=true"));
   const firstTab = await box(page.getByRole("tab").first());
   const last = await box(page.getByRole("button", { name: "Open another file" }));
   const search = await box(page.getByRole("button", { name: "Search" }).first());

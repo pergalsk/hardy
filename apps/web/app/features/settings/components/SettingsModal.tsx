@@ -6,6 +6,7 @@ import Modal from "../../../components/Modal";
 import Button from "@repo/ui/button";
 import SettingsList from "./SettingsList";
 import { selectSettings } from "../selectors";
+import { AppInfo } from "./AppInfo";
 
 type Props = {
   open: boolean;
@@ -89,6 +90,7 @@ export default function SettingsModal({ open, onClose }: Props) {
           onChange={(k, v) => setFormValue(k, v)}
         />
       </div>
+      <AppInfo />
     </Modal>
   );
 }

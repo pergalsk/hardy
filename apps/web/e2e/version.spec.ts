@@ -23,9 +23,7 @@ test("settings shows app info with the same version", async ({ page }) => {
   await expect(dialog.getByAltText("HARDY logo")).toBeVisible();
   await expect(dialog.getByText("HARDY", { exact: true })).toBeVisible();
   await expect(dialog.getByText("App for viewing HAR files")).toBeVisible();
-  await expect(dialog.getByTestId("app-version")).toHaveText(
-    `Version ${footerVersion}`,
-  );
+  await expect(dialog.getByTestId("app-version")).toHaveText(footerVersion!);
 });
 
 test("footer hides the version when a file is open", async ({ page }) => {

@@ -18,7 +18,10 @@ export function FooterEmpty() {
       className="dark:bg-bunker-600 dark:text-mirage-400 flex flex-row gap-8 bg-slate-300 px-2 py-1 text-sm text-slate-600 drop-shadow-lg"
     >
       Open HAR file
-      <span className="ml-auto" data-testid="app-version">
+      <span
+        className="dark:text-mirage-600 ml-auto text-slate-500"
+        data-testid="app-version"
+      >
         {APP_VERSION}
       </span>
     </div>
